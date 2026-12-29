@@ -57,13 +57,13 @@
     const percent=k=>annual.map((a,i)=>round(total(a.top.slice(0,k).map(f=>f[1]))*100/light[i]));
     const sum=document.getElementById('sumCards');
     if(sum)sum.innerHTML=years.map((y,i)=>y+' 明票 #'+rank[i]+' · '+fmt(light[i])+' 票 · '+money(light[i])+' · '+annual[i].count+' 人').join('<br>');
-    plot(1,years,[series('明票',rank,'line'),series('官方',official.map((r,i)=>r?electionFinals[years[i]].indexOf(r)+1:null),'line')],'名',{inverse:true,min:30,max:65});
+    plot(1,years,[series('明票',rank,'line'),series('官方',official.map((r,i)=>r?electionFinals[years[i]].indexOf(r)+1:null),'line')],'名',{inverse:true,min:30,max:72});
     byId(2).style.height='330px';
     const lightLabel={show:true,position:'inside',color:'#fff',fontWeight:'bold',fontSize:11,formatter:p=>'明票\n'+fmt(p.value)};
     const darkLabel={show:true,position:'top',distance:5,fontSize:11,
       rich:{sum:{fontWeight:'bold',color:ink,fontSize:11,lineHeight:17},gap:{color:report?'#a84600':'#ffbd6c',fontSize:11}},
       formatter:p=>p.value==null?'':'{sum|总 '+fmt(official[p.dataIndex][4]/10)+'}\n{gap|暗 +'+fmt(p.value)+'}'};
-    plot(2,years,[{...series('明票',light),stack:'scores',label:lightLabel},{...series('暗票差额',official.map(r=>r?(r[4]-r[1])/10:null)),stack:'scores',label:darkLabel,itemStyle:{color:'rgba(245,157,48,.12)',borderColor:'#e68a20',borderType:'dashed',borderWidth:1.5,decal:{symbol:'rect',dashArrayX:[1,0],dashArrayY:[2,4],rotation:-0.8,color:'#e68a20'}}}],'票',{max:28000});
+    plot(2,years,[{...series('明票',light),stack:'scores',label:lightLabel},{...series('暗票差额',official.map(r=>r?.[4]!=null?(r[4]-r[1])/10:null)),stack:'scores',label:darkLabel,itemStyle:{color:'rgba(245,157,48,.12)',borderColor:'#e68a20',borderType:'dashed',borderWidth:1.5,decal:{symbol:'rect',dashArrayX:[1,0],dashArrayY:[2,4],rotation:-0.8,color:'#e68a20'}}}],'票',{max:28000});
     plot(3,years,[series('粉丝数',annual.map(a=>a.count))],'人');
     plot(4,years,[1,5,10,20].map(k=>series('前'+k,percent(k),'line')),'%');
     plot(5,years,[series('头号粉丝',annual.map(a=>a.top[0][1]))]);
