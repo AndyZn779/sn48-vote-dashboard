@@ -27,20 +27,20 @@ body{background:#0a0e1a;color:#e0e0e0;font-family:sans-serif;padding:0;margin:0}
 </head>
 <body>
 <div class="hdr"><h1>张倩 · 三年总选完整数据对比</h1><p>2024 → 2025 → 2026 · 排名 · 票数 · 粉丝 · 礼物 · 共10组图表</p></div>
-<script src="finals-data.js"></script><script src="finals.js" data-page="zq_3year"></script>
+<script src="finals-data.js"></script><script src="annual.js"></script><script src="finals.js?v=money35" data-page="zq_3year"></script>
 
 <div class="c">
 <div class="s" id="sumCards"></div>
 <div class="s"><div class="st">▶ 排名 &amp; 票数趋势</div><div class="g">
 <div class="cd"><h3>排名变化 (折线图)</h3><div id="c1" class="ch-sm"></div></div>
-<div class="cd"><h3>票数增长 (条形图)</h3><div id="c2" class="ch-sm"></div></div>
+<div class="cd"><h3>明票与暗票（2024 暗票未知）</h3><div id="c2" class="ch-sm"></div></div>
 <div class="cd"><h3>粉丝数量变化 (条形图)</h3><div id="c3" class="ch-sm"></div></div>
 <div class="cd"><h3>头部粉丝贡献占比 (折线图)</h3><div id="c4" class="ch-sm"></div></div>
 </div></div>
 <div class="s"><div class="st">▶ 粉丝分析</div><div class="g">
 <div class="cd"><h3>头号粉丝票数对比 (条形图)</h3><div id="c5" class="ch-sm"></div></div>
 <div class="cd"><h3>基尼系数 (折线图)</h3><div id="c6" class="ch-sm"></div></div>
-<div class="cd full"><h3>Top20粉丝每年票数对比 (分组条形图)</h3><div id="c7" class="ch"></div></div>
+<div class="cd full"><h3>各年前 20 名粉丝 · 按昵称对照（空白代表当年未列入前 20）</h3><div id="c7" class="ch"></div></div>
 </div></div>
 <div class="s"><div class="st">▶ 礼物分析</div><div class="g">
 <div class="cd full"><h3>礼物构成对比 (堆叠条形图)</h3><div id="c8" class="ch"></div></div>
@@ -51,145 +51,6 @@ body{background:#0a0e1a;color:#e0e0e0;font-family:sans-serif;padding:0;margin:0}
 </div></div>
 </div>
 <div class="ft">数据来源: xox48.top</div>
-<script>
-
-var Y=["2024","2025","2026"];
-var E={"2024": {"rank": 61, "score": 8459.7, "fansCount": 258, "fansTotal": 8459.7, "top1Name": "顺 顺", "top1Vote": 2308, "top5Sum": 5774.9, "top10Sum": 7147.4, "top20Sum": 7677.1, "gini": "0.9351"}, "2025": {"rank": 45, "score": 16293.6, "fansCount": 308, "fansTotal": 16293.6, "top1Name": "顺 顺", "top1Vote": 3214, "top5Sum": 10184.1, "top10Sum": 12601.9, "top20Sum": 14043.9, "gini": "0.9259"}, "2026": {"rank": 35, "score": 11618.7, "fansCount": 214, "fansTotal": 11618.7, "top1Name": "霞姬👛", "top1Vote": 1674.1, "top5Sum": 5257.1, "top10Sum": 7083.1, "top20Sum": 9201.2, "gini": "0.8670"}};
-var t10={"2024": [{"n": "顺 顺", "v": 2308}, {"n": "SNH48-张倩西米露补给站", "v": 1197}, {"n": "池也一", "v": 1009.9}, {"n": "橘夏里的星星沙O_o", "v": 644}, {"n": "阿姬", "v": 616}, {"n": "中号", "v": 464.5}, {"n": "十二月的尾巴", "v": 328}, {"n": "忆白不白（lsoavgeo）", "v": 253}, {"n": "我将在热烈的夏季", "v": 178}, {"n": "豆猫(倩宝单推)", "v": 149}], "2025": [{"n": "顺 顺", "v": 3214}, {"n": "轩可y", "v": 2360}, {"n": "霞姬", "v": 2131.1}, {"n": "张倩的冬日部防卫队", "v": 1478}, {"n": "白嫖使小肥🐑快乐", "v": 1001}, {"n": "TianTian", "v": 703}, {"n": "蓝酱每天睡饱饱", "v": 625}, {"n": "中号", "v": 520}, {"n": "十二月的尾巴", "v": 285}, {"n": "JumpJump跳跳大直男", "v": 284.8}], "2026": [{"n": "霞姬👛", "v": 1674.1}, {"n": "蓝蓝每天睡饱饱", "v": 1224}, {"n": "顺顺👛（惔惔の沋喐、、、", "v": 1110}, {"n": "轩可忘忘忘👛", "v": 629}, {"n": "Pototo‘s🍒", "v": 620}, {"n": "🐑👛🐑👛🐑", "v": 521}, {"n": "Wooooooo", "v": 386}, {"n": "TTTiantian", "v": 319}, {"n": "杼熠", "v": 302}, {"n": "从涵意", "v": 298}]};
-var gifts={"2024": [{"name": "999", "num": 1, "vote": 999, "pnum": 1}, {"name": "99", "num": 36, "vote": 3564, "pnum": 10}, {"name": "9", "num": 278, "vote": 2502, "pnum": 47}, {"name": "1", "num": 1358, "vote": 1358, "pnum": 156}, {"name": "0.1", "num": 367, "vote": 36.7, "pnum": 125}], "2025": [{"name": "999", "num": 4, "vote": 3996, "pnum": 4}, {"name": "99", "num": 51, "vote": 5049, "pnum": 12}, {"name": "9", "num": 537, "vote": 4833, "pnum": 89}, {"name": "1", "num": 2395, "vote": 2395, "pnum": 212}, {"name": "0.1", "num": 206, "vote": 20.6, "pnum": 97}], "2026": [{"name": "999", "num": 2, "vote": 1998, "pnum": 2}, {"name": "99", "num": 33, "vote": 3267, "pnum": 15}, {"name": "9", "num": 350, "vote": 3150, "pnum": 81}, {"name": "1", "num": 3164, "vote": 3164, "pnum": 152}, {"name": "0.1", "num": 397, "vote": 39.7, "pnum": 68}]};
-var yc={2024:"#4facfe",2025:"#f2994a",2026:"#f093fb"};
-var ec=echarts;
-var l10=function(x){return x.toLocaleString()};
-
-// Build summary cards
-var sumDiv=document.getElementById("sumCards");
-var sumHTML='<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px">';
-Y.forEach(function(y){
-  sumHTML+='<div style="background:linear-gradient(135deg,rgba(102,126,234,.12),rgba(118,75,162,.08));border:1px solid rgba(102,126,234,.15);border-radius:8px;padding:10px;text-align:center"><div style="font-size:18px;font-weight:700;color:#fff">#'+E[y].rank+'</div><div style="font-size:10px;color:#8899bb;margin-top:2px">'+y+'年排名</div></div>';
-});
-sumHTML+='</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px">';
-Y.forEach(function(y){
-  sumHTML+='<div style="background:linear-gradient(135deg,rgba(102,126,234,.12),rgba(118,75,162,.08));border:1px solid rgba(102,126,234,.15);border-radius:8px;padding:10px;text-align:center"><div style="font-size:18px;font-weight:700;color:#fff">'+(E[y].score/10000).toFixed(2)+'万</div><div style="font-size:10px;color:#8899bb;margin-top:2px">'+y+'年票数</div></div>';
-});
-sumHTML+='</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px">';
-Y.forEach(function(y){
-  sumHTML+='<div style="background:linear-gradient(135deg,rgba(102,126,234,.12),rgba(118,75,162,.08));border:1px solid rgba(102,126,234,.15);border-radius:8px;padding:10px;text-align:center"><div style="font-size:18px;font-weight:700;color:#fff">'+E[y].fansCount+'人</div><div style="font-size:10px;color:#8899bb;margin-top:2px">'+y+'年粉丝</div></div>';
-});
-sumHTML+='</div>';
-sumDiv.innerHTML=sumHTML;
-
-// Chart 1 - Ranking change
-
-try{ec.init(document.getElementById("c1")).setOption({
-tooltip:{trigger:"axis"},
-xAxis:{type:"category",data:["2024","2025","2026"],axisLabel:{fontSize:13,color:"#c0c8e0"}},
-yAxis:{type:"value",inverse:true,min:30,max:65,axisLabel:{fontSize:11,color:"#8899bb"}},
-series:[{type:"line",data:[{value:61,itemStyle:{color:"#4facfe"},symbol:"circle",symbolSize:14},{value:45,itemStyle:{color:"#f2994a"},symbol:"circle",symbolSize:14},{value:35,itemStyle:{color:"#f093fb"},symbol:"circle",symbolSize:14}],lineStyle:{color:"#667eea",width:3},areaStyle:{color:{type:"linear",x:0,y:0,x2:0,y2:1,colorStops:[{offset:0,color:"rgba(102,126,234,.25)"},{offset:1,color:"rgba(102,126,234,.02)"}]}},label:{show:true,position:"bottom",fontSize:14,fontWeight:"bold",color:"#fff",formatter:function(p){return "#"+p.value.toFixed(0)}}}],
-grid:{left:10,right:10,top:20,bottom:30,containLabel:true}
-})}catch(e){console.log("c1",e)}
-
-// Chart 2 - Vote growth
-try{ec.init(document.getElementById("c2")).setOption({
-tooltip:{trigger:"axis"},
-xAxis:{type:"category",data:["2024","2025","2026"],axisLabel:{fontSize:13,color:"#c0c8e0"}},
-yAxis:{type:"value",axisLabel:{fontSize:11,color:"#8899bb"}},
-series:[{type:"bar",data:[{value:8459.7,itemStyle:{color:"#4facfe",borderRadius:[6,6,0,0]}},{value:16293.6,itemStyle:{color:"#f2994a",borderRadius:[6,6,0,0]}},{value:11618.7,itemStyle:{color:"#f093fb",borderRadius:[6,6,0,0]}}],barMaxWidth:56,label:{show:true,position:"top",fontSize:13,fontWeight:"bold",color:"#fff",formatter:function(p){return l10(p.value)+"票"}}}],
-grid:{left:10,right:10,top:25,bottom:30,containLabel:true}
-})}catch(e){console.log("c2",e)}
-
-// Chart 3 - Fan count
-try{ec.init(document.getElementById("c3")).setOption({
-tooltip:{trigger:"axis"},
-xAxis:{type:"category",data:["2024","2025","2026"],axisLabel:{fontSize:13,color:"#c0c8e0"}},
-yAxis:{type:"value",axisLabel:{fontSize:11,color:"#8899bb"}},
-series:[{type:"bar",data:[{value:258,itemStyle:{color:"#4facfe",borderRadius:[6,6,0,0]}},{value:308,itemStyle:{color:"#f2994a",borderRadius:[6,6,0,0]}},{value:214,itemStyle:{color:"#f093fb",borderRadius:[6,6,0,0]}}],barMaxWidth:56,label:{show:true,position:"top",fontSize:13,fontWeight:"bold",color:"#fff",formatter:function(p){return p.value+"人"}}}],
-grid:{left:10,right:10,top:25,bottom:30,containLabel:true}
-})}catch(e){console.log("c3",e)}
-
-// Chart 4 - Top fan contribution
-try{ec.init(document.getElementById("c4")).setOption({
-tooltip:{trigger:"axis"},
-legend:{data:["Top5","Top10","Top20"],textStyle:{color:"#8899bb",fontSize:10}},
-xAxis:{type:"category",data:["2024","2025","2026"],axisLabel:{fontSize:13,color:"#c0c8e0"}},
-yAxis:{type:"value",max:100,axisLabel:{fontSize:11,color:"#8899bb",formatter:function(v){return v+"%"}}},
-series:[
-{name:"Top5",type:"line",data:[68.3,62.5,45.2],lineStyle:{color:"#f2994a",width:2},symbol:"diamond",symbolSize:10,label:{show:true,position:"top",fontSize:10,color:"#f2994a",formatter:function(p){return p.value+"%"}}},
-{name:"Top10",type:"line",data:[84.5,77.3,61.0],lineStyle:{color:"#f2c94c",width:2},symbol:"diamond",symbolSize:10,label:{show:true,position:"bottom",fontSize:10,color:"#f2c94c",formatter:function(p){return p.value+"%"}}},
-{name:"Top20",type:"line",data:[90.7,86.2,79.2],lineStyle:{color:"#38ef7d",width:2},symbol:"diamond",symbolSize:10,label:{show:true,position:"top",fontSize:10,color:"#38ef7d",formatter:function(p){return p.value+"%"}}}
-],
-grid:{left:10,right:10,top:30,bottom:30,containLabel:true}
-})}catch(e){console.log("c4",e)}
-
-// Chart 5 - Top1 fan comparison
-try{ec.init(document.getElementById("c5")).setOption({
-tooltip:{trigger:"axis",axisPointer:{type:"shadow"}},
-xAxis:{type:"value",axisLabel:{fontSize:11,color:"#8899bb"}},
-yAxis:{type:"category",data:["2024\n顺 顺","2025\n顺 顺","2026\n霞姬"],axisLabel:{fontSize:12,color:"#c0c8e0"}},
-series:[{type:"bar",data:[{value:2308,itemStyle:{color:"#4facfe",borderRadius:[0,6,6,0]}},{value:3214,itemStyle:{color:"#f2994a",borderRadius:[0,6,6,0]}},{value:1674.1,itemStyle:{color:"#f093fb",borderRadius:[0,6,6,0]}}],barMaxWidth:32,label:{show:true,position:"right",fontSize:10,color:"#fff",formatter:function(p){return l10(p.value)+"票"}}}],
-grid:{left:130,right:30,top:10,bottom:20}
-})}catch(e){console.log("c5",e)}
-
-// Chart 6 - Gini coefficient
-try{ec.init(document.getElementById("c6")).setOption({
-tooltip:{trigger:"axis"},
-xAxis:{type:"category",data:["2024","2025","2026"],axisLabel:{fontSize:13,color:"#c0c8e0"}},
-yAxis:{type:"value",min:0.85,max:0.94,axisLabel:{fontSize:11,color:"#8899bb"}},
-series:[{type:"line",data:[{value:0.9351,itemStyle:{color:"#4facfe"},symbol:"circle",symbolSize:12},{value:0.9259,itemStyle:{color:"#f2994a"},symbol:"circle",symbolSize:12},{value:0.8670,itemStyle:{color:"#f093fb"},symbol:"circle",symbolSize:12}],lineStyle:{color:"#667eea",width:3},label:{show:true,position:"top",fontSize:11,color:"#fff",formatter:function(p){return p.value.toFixed(4)}}}],
-grid:{left:10,right:10,top:25,bottom:30,containLabel:true}
-})}catch(e){console.log("c6",e)}
-
-// Chart 7 - Top20 fans
-try{
-var fn=["顺 顺","轩可y","霞姬","蓝蓝每天睡饱饱","顺顺","张倩的冬日部防卫队","白嫖使小肥快乐","TianTian","蓝酱每天睡饱饱","中号","十二月的尾巴","JumpJump跳跳大直男","橘夏里的星星沙O_o","池也一","阿姬"];
-if(fn.length>0){
-ec.init(document.getElementById("c7")).setOption({
-tooltip:{trigger:"axis",axisPointer:{type:"shadow"}},
-legend:{data:["2024","2025","2026"],textStyle:{color:"#8899bb",fontSize:10}},
-xAxis:{type:"value",axisLabel:{fontSize:11,color:"#8899bb"}},
-yAxis:{type:"category",data:fn,axisLabel:{fontSize:10,color:"#b0b8d0"}},
-series:[
-{name:"2024",type:"bar",data:[2308,0,0,0,0,0,0,0,0,0,328,0,644,1009.9,616],barMaxWidth:16,label:{show:true,position:"right",fontSize:9,color:"#fff",formatter:function(p){return p.data.value>0?l10(p.data.value)+"票":""}}},
-{name:"2025",type:"bar",data:[3214,2360,2131.1,0,0,1478,1001,703,625,520,285,284.8,200,0,0],barMaxWidth:16,label:{show:true,position:"right",fontSize:9,color:"#fff",formatter:function(p){return p.data.value>0?l10(p.data.value)+"票":""}}},
-{name:"2026",type:"bar",data:[0,0,1674.1,1224,1110,297,0,319,0,0,0,0,0,0,0],barMaxWidth:16,label:{show:true,position:"right",fontSize:9,color:"#fff",formatter:function(p){return p.data.value>0?l10(p.data.value)+"票":""}}}
-],
-grid:{left:130,right:50,top:25,bottom:30}
-});
-}
-}catch(e){console.log("c7",e)}
-
-// Chart 8 - Gift breakdown
-try{ec.init(document.getElementById("c8")).setOption({
-tooltip:{trigger:"axis"},
-legend:{data:["999","99","9","1","0.1"],textStyle:{color:"#8899bb",fontSize:10}},
-xAxis:{type:"category",data:["2024","2025","2026"],axisLabel:{fontSize:13,color:"#c0c8e0"}},
-yAxis:{type:"value",axisLabel:{fontSize:11,color:"#8899bb"}},
-series:[
-{name:"999",type:"bar",stack:"gift",data:[999,3996,1998],itemStyle:{color:"#ee5a6f"}},
-{name:"99",type:"bar",stack:"gift",data:[3564,5049,3267],itemStyle:{color:"#f2994a"}},
-{name:"9",type:"bar",stack:"gift",data:[2502,4833,3150],itemStyle:{color:"#f2c94c"}},
-{name:"1",type:"bar",stack:"gift",data:[1358,2395,3164],itemStyle:{color:"#4facfe"}},
-{name:"0.1",type:"bar",stack:"gift",data:[36.7,20.6,39.7],itemStyle:{color:"#38ef7d"}}
-],
-grid:{left:10,right:10,top:20,bottom:30}
-})}catch(e){console.log("c8",e)}
-
-// Chart 9 - Average vote per fan
-try{ec.init(document.getElementById("c9")).setOption({
-tooltip:{trigger:"axis"},
-xAxis:{type:"category",data:["2024","2025","2026"],axisLabel:{fontSize:13,color:"#c0c8e0"}},
-yAxis:{type:"value",axisLabel:{fontSize:11,color:"#8899bb"}},
-series:[{type:"bar",data:[{value:32.8,itemStyle:{color:"#4facfe",borderRadius:[6,6,0,0]}},{value:52.9,itemStyle:{color:"#f2994a",borderRadius:[6,6,0,0]}},{value:54.3,itemStyle:{color:"#f093fb",borderRadius:[6,6,0,0]}}],barMaxWidth:56,label:{show:true,position:"top",fontSize:13,fontWeight:"bold",color:"#fff",formatter:function(p){return p.value.toFixed(1)+"票/人"}}}],
-grid:{left:10,right:10,top:25,bottom:30,containLabel:true}
-})}catch(e){console.log("c9",e)}
-
-// Chart 10 - Top1 fan share
-try{ec.init(document.getElementById("c10")).setOption({
-tooltip:{trigger:"axis"},
-xAxis:{type:"category",data:["2024","2025","2026"],axisLabel:{fontSize:13,color:"#c0c8e0"}},
-yAxis:{type:"value",axisLabel:{fontSize:11,color:"#8899bb",formatter:function(v){return v+"%"}}},
-series:[{type:"line",data:[{value:27.3,itemStyle:{color:"#4facfe"},symbol:"diamond",symbolSize:12,name:"顺 顺"},{value:19.7,itemStyle:{color:"#f2994a"},symbol:"diamond",symbolSize:12,name:"顺 顺"},{value:14.4,itemStyle:{color:"#f093fb"},symbol:"diamond",symbolSize:12,name:"霞姬"}],lineStyle:{color:"#667eea",width:3},label:{show:true,position:"top",fontSize:11,color:"#fff",formatter:function(p){return p.value.toFixed(1)+"%"}}}],
-grid:{left:10,right:10,top:25,bottom:30,containLabel:true}
-})}catch(e){console.log("c10",e)}
-</script>
+<script src="trends.js"></script>
 </body>
 </html>

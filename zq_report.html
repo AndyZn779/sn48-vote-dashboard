@@ -32,26 +32,26 @@ p{font-size:14px;line-height:1.8;color:#444;margin-bottom:10px;text-indent:2em}
 <h1>张倩 · 历年总选数据分析报告</h1>
 <p>SNH48 Group Total Election · 2024 — 2025 — 2026</p>
 <div class="meta">终榜复盘 · 官方计分与 XOX48 明票</div>
-<script src="finals-data.js"></script><script src="finals.js" data-page="zq_report"></script>
+<script src="finals-data.js"></script><script src="annual.js"></script><script src="finals.js?v=money35" data-page="zq_report"></script>
 
 </div>
 <div class="c">
 
 <div class="s">
 <h2>一、排名趋势分析</h2>
-<p>以下图表保留当时的观察记录。明票阶段排名为第 61、45、35 名，其中 2026 年第 35 名只是 7 月的阶段名次。最终明票第 42 名，官方第 38 名。</p>
+<p>张倩三年的明票排名依次为第 61、45、42 名。两次官方终榜分别为第 48 和第 38 名。2024 年只有明票记录。</p>
 <div class="chart-box"><h3>排名变化趋势</h3><div id="c1" class="ch-sm"></div></div>
 </div>
 
 <div class="s">
 <h2>二、票数增长分析</h2>
-<p>2024 年明票 8,459.7 票，2025 年明票 16,293.6 票。2026 年 7 月的 11,618.7 票尚未覆盖全程，不能据此判断年度得票下滑。</p>
-<div class="chart-box"><h3>三年明票存档（2026 年为阶段值）</h3><div id="c2" class="ch-sm"></div></div>
+<p>明票从 2024 年的 8,459.7 票升至 2025 年的 16,293.6 票，2026 年达到 19,287.1 票。按每票 35 元，2026 年官方计分折合 768,967.50 元，比上年增加 121,439.50 元。其中明票增量折合 104,772.50 元，暗票增量折合 16,667 元。</p>
+<div class="chart-box"><h3>实心明票与虚线暗票（2024 暗票未知）</h3><div id="c2" class="ch-sm"></div></div>
 </div>
 
 <div class="s">
 <h2>三、粉丝结构分析</h2>
-<p>平均粉丝投票值从32.8票/人提升至54.3票/人，说明核心粉丝的投入度在增强。头部粉丝集中度持续下降，基尼系数从0.9351降至0.8670，粉丝结构向更健康的方向发展。</p>
+<p>2026 年明票贡献人数从 308 人降至 288 人，人均明票却由 52.90 票升至 66.97 票，人均折合约 2,344 元。贡献基尼系数从 0.9259 降至 0.8899，表明明票分布比上年更均匀。</p>
 <div class="chart-box"><h3>平均粉丝投票值</h3><div id="c9" class="ch-sm"></div></div>
 <div class="chart-box"><h3>头部粉丝贡献占比趋势</h3><div id="c4" class="ch-sm"></div></div>
 <div class="chart-box"><h3>基尼系数变化</h3><div id="c6" class="ch-sm"></div></div>
@@ -59,7 +59,7 @@ p{font-size:14px;line-height:1.8;color:#444;margin-bottom:10px;text-indent:2em}
 
 <div class="s">
 <h2>四、头号粉丝分析</h2>
-<p>头号粉丝占比从27.3%降至14.4%，粉丝结构多元化。</p>
+<p>第一名贡献从 2025 年的 3,214 票降至 2026 年的 2,536 票，折合金额减少 23,730 元。同期明票总数增加 2,993.5 票，说明第一名以外的贡献合计增加 3,671.5 票。</p>
 <div class="chart-box"><h3>头号粉丝票数对比</h3><div id="c5" class="ch-sm"></div></div>
 <div class="chart-box"><h3>头号粉丝占比趋势</h3><div id="c10" class="ch-sm"></div></div>
 </div>
@@ -83,60 +83,6 @@ p{font-size:14px;line-height:1.8;color:#444;margin-bottom:10px;text-indent:2em}
 
 <div class="ft"><p>— 报告完 —</p><p style="margin-top:10px">数据来源: xox48.top</p></div>
 </div>
-<script>
-var Y=["2024","2025","2026"];
-var yc={2024:"#4facfe",2025:"#f2994a",2026:"#f093fb"};
-var ec=echarts;
-var l10=function(x){return x.toLocaleString()};
-
-ec.init(document.getElementById("c1")).setOption({
-tooltip:{trigger:"axis"},
-xAxis:{type:"category",data:["2024","2025","2026"],axisLabel:{fontSize:13,color:"#666"}},
-yAxis:{type:"value",inverse:true,min:30,max:65,axisLabel:{fontSize:11,color:"#999"}},
-series:[{type:"line",data:[{value:61,itemStyle:{color:"#4facfe"},symbol:"circle",symbolSize:14},{value:45,itemStyle:{color:"#f2994a"},symbol:"circle",symbolSize:14},{value:35,itemStyle:{color:"#f093fb"},symbol:"circle",symbolSize:14}],lineStyle:{color:"#667eea",width:3},label:{show:true,position:"bottom",fontSize:14,fontWeight:"bold",formatter:function(p){return "#"+p.value.toFixed(0)}}}],
-grid:{left:10,right:10,top:20,bottom:30,containLabel:true}});
-ec.init(document.getElementById("c2")).setOption({
-tooltip:{trigger:"axis"},
-xAxis:{type:"category",data:["2024","2025","2026"],axisLabel:{fontSize:13,color:"#666"}},
-yAxis:{type:"value",axisLabel:{fontSize:11,color:"#999"}},
-series:[{type:"bar",data:[{value:8459.7,itemStyle:{color:"#4facfe",borderRadius:[6,6,0,0]}},{value:16293.6,itemStyle:{color:"#f2994a",borderRadius:[6,6,0,0]}},{value:11618.7,itemStyle:{color:"#f093fb",borderRadius:[6,6,0,0]}}],barMaxWidth:60,label:{show:true,position:"top",fontSize:13,fontWeight:"bold",formatter:function(p){return l10(p.value)+"票"}}}],
-grid:{left:10,right:10,top:25,bottom:30,containLabel:true}});
-ec.init(document.getElementById("c4")).setOption({
-tooltip:{trigger:"axis"},legend:{data:["Top5","Top10","Top20"],textStyle:{color:"#999",fontSize:10}},
-xAxis:{type:"category",data:["2024","2025","2026"],axisLabel:{fontSize:13,color:"#666"}},
-yAxis:{type:"value",max:100,axisLabel:{fontSize:11,color:"#999",formatter:function(v){return v+"%"}}},
-series:[{name:"Top5",type:"line",data:[68.3,62.5,45.2],lineStyle:{color:"#f2994a",width:2},symbol:"diamond",symbolSize:10,label:{show:true,position:"top",fontSize:10,color:"#f2994a",formatter:function(p){return p.value+"%"}}},{name:"Top10",type:"line",data:[84.5,77.3,61.0],lineStyle:{color:"#f2c94c",width:2},symbol:"diamond",symbolSize:10,label:{show:true,position:"bottom",fontSize:10,color:"#f2c94c",formatter:function(p){return p.value+"%"}}},{name:"Top20",type:"line",data:[90.7,86.2,79.2],lineStyle:{color:"#38ef7d",width:2},symbol:"diamond",symbolSize:10,label:{show:true,position:"top",fontSize:10,color:"#38ef7d",formatter:function(p){return p.value+"%"}}}],
-grid:{left:10,right:10,top:30,bottom:30,containLabel:true}});
-ec.init(document.getElementById("c5")).setOption({
-tooltip:{trigger:"axis",axisPointer:{type:"shadow"}},
-xAxis:{type:"value",axisLabel:{fontSize:11,color:"#999"}},
-yAxis:{type:"category",data:["2024\n顺 顺","2025\n顺 顺","2026\n霞姬"],axisLabel:{fontSize:12,color:"#666"}},
-series:[{type:"bar",data:[{value:2308,itemStyle:{color:"#4facfe",borderRadius:[0,6,6,0]},pct:27.3},{value:3214,itemStyle:{color:"#f2994a",borderRadius:[0,6,6,0]},pct:19.7},{value:1674.1,itemStyle:{color:"#f093fb",borderRadius:[0,6,6,0]},pct:14.4}],barMaxWidth:36,label:{show:true,position:"right",fontSize:10,formatter:function(p){return l10(p.value)+"票("+p.data.pct+"%)"}}}],
-grid:{left:130,right:30,top:10,bottom:20}});
-ec.init(document.getElementById("c6")).setOption({
-tooltip:{trigger:"axis"},
-xAxis:{type:"category",data:["2024","2025","2026"],axisLabel:{fontSize:13,color:"#666"}},
-yAxis:{type:"value",min:0.85,max:0.94,axisLabel:{fontSize:11,color:"#999"}},
-series:[{type:"line",data:[{value:0.9351,itemStyle:{color:"#4facfe"},symbol:"circle",symbolSize:12},{value:0.9259,itemStyle:{color:"#f2994a"},symbol:"circle",symbolSize:12},{value:0.8670,itemStyle:{color:"#f093fb"},symbol:"circle",symbolSize:12}],lineStyle:{color:"#667eea",width:3},label:{show:true,position:"top",fontSize:11,formatter:function(p){return p.value.toFixed(4)}}}],
-grid:{left:10,right:10,top:25,bottom:30,containLabel:true}});
-ec.init(document.getElementById("c8")).setOption({
-tooltip:{trigger:"axis"},legend:{data:["999","99","9","1","0.1"],textStyle:{color:"#999",fontSize:10}},
-xAxis:{type:"category",data:["2024","2025","2026"],axisLabel:{fontSize:13,color:"#666"}},
-yAxis:{type:"value",axisLabel:{fontSize:11,color:"#999"}},
-series:[{name:"999",type:"bar",stack:"gift",data:[999,3996,1998],itemStyle:{color:"#ee5a6f"}},{name:"99",type:"bar",stack:"gift",data:[3564,5049,3267],itemStyle:{color:"#f2994a"}},{name:"9",type:"bar",stack:"gift",data:[2502,4833,3150],itemStyle:{color:"#f2c94c"}},{name:"1",type:"bar",stack:"gift",data:[1358,2395,3164],itemStyle:{color:"#4facfe"}},{name:"0.1",type:"bar",stack:"gift",data:[36.7,20.6,39.7],itemStyle:{color:"#38ef7d"}}],
-grid:{left:10,right:10,top:20,bottom:30}});
-ec.init(document.getElementById("c9")).setOption({
-tooltip:{trigger:"axis"},
-xAxis:{type:"category",data:["2024","2025","2026"],axisLabel:{fontSize:13,color:"#666"}},
-yAxis:{type:"value",axisLabel:{fontSize:11,color:"#999"}},
-series:[{type:"bar",data:[{value:32.8,itemStyle:{color:"#4facfe",borderRadius:[6,6,0,0]}},{value:52.9,itemStyle:{color:"#f2994a",borderRadius:[6,6,0,0]}},{value:54.3,itemStyle:{color:"#f093fb",borderRadius:[6,6,0,0]}}],barMaxWidth:60,label:{show:true,position:"top",fontSize:12,fontWeight:"bold",formatter:function(p){return p.value.toFixed(1)+"票/人"}}}],
-grid:{left:10,right:10,top:25,bottom:30,containLabel:true}});
-ec.init(document.getElementById("c10")).setOption({
-tooltip:{trigger:"axis"},
-xAxis:{type:"category",data:["2024","2025","2026"],axisLabel:{fontSize:13,color:"#666"}},
-yAxis:{type:"value",axisLabel:{fontSize:11,color:"#999",formatter:function(v){return v+"%"}}},
-series:[{type:"line",data:[{value:27.3,itemStyle:{color:"#4facfe"},symbol:"diamond",symbolSize:12,name:"顺 顺"},{value:19.7,itemStyle:{color:"#f2994a"},symbol:"diamond",symbolSize:12,name:"顺 顺"},{value:14.4,itemStyle:{color:"#f093fb"},symbol:"diamond",symbolSize:12,name:"霞姬"}],lineStyle:{color:"#667eea",width:3},label:{show:true,position:"top",fontSize:11,formatter:function(p){return p.value.toFixed(1)+"%"}}}],
-grid:{left:10,right:10,top:25,bottom:30,containLabel:true}});
-</script>
+<script src="trends.js"></script>
 </body>
 </html>
