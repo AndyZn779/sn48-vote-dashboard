@@ -2,8 +2,10 @@
 const zqSupport = (() => {
   const aliases = new Set(['SNH48-张倩西米露补给站','张倩的冬日部防卫队','张倩的冬日部防卫队👛']);
   const key = '西米露补给站 / 冬日部防卫队（应援会）';
-  const label = n => aliases.has(n) ? n+'（应援会）' : n;
-  const group = n => aliases.has(n) ? key : n;
+  const xiaji = new Set(['我将在热烈的夏季','霞姬','用大鸡腿守护我的Angel👛']);
+  const label = n => aliases.has(n) ? n+'（应援会）' :
+    xiaji.has(n) && n!=='霞姬' ? n+'（霞姬）' : n;
+  const group = n => aliases.has(n) ? key : xiaji.has(n) ? '霞姬' : n;
   return {key,label,group};
 })();
 
