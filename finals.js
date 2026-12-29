@@ -1,3 +1,12 @@
+// Only these exact aliases belong to the same reporting group.
+const zqSupport = (() => {
+  const aliases = new Set(['SNH48-张倩西米露补给站','张倩的冬日部防卫队','张倩的冬日部防卫队👛']);
+  const key = '西米露补给站 / 冬日部防卫队（应援会）';
+  const label = n => aliases.has(n) ? n+'（应援会）' : n;
+  const group = n => aliases.has(n) ? key : n;
+  return {key,label,group};
+})();
+
 (() => {
   const page = document.currentScript.dataset.page;
   const personal = page.startsWith('zq');
@@ -17,10 +26,15 @@
       return {team,count:group.length,final:sum(group,'final'),light:sum(group,'light')};
     }).sort((a,b)=>b.final-a.final);
     const annual=annualVotes[year];
-    const fans=annual.top.map(([n,v])=>[n,Math.round(v*10)]);
+    const fans=annual.top.map(([n,v])=>[zqSupport.label(n),Math.round(v*10)]);
     const top=fans.reduce((s,r)=>s+r[1],0);
     const total=annual.members.reduce((s,m)=>s+Math.round(m[1]*10),0);
     const details=(title,head,body)=>`<details><summary>${title}</summary><div class="scroll"><table><thead><tr>${head.map(h=>'<th>'+h+'</th>').join('')}</tr></thead><tbody>${body.join('')}</tbody></table></div></details>`;
+    const support=[2024,2025,2026].map(y=>{
+      const entries=annualVotes[y].top.filter(([n])=>zqSupport.group(n)===zqSupport.key);
+      return {y,name:entries.map(([n])=>zqSupport.label(n)).join('、'),votes:entries.reduce((s,[,v])=>s+Math.round(v*10),0)};
+    });
+    const supportTotal=sum(support,'votes');
     return `<p class="note">每票折合 35 元，含小数票。金额为等值估算，不代表实际消费或收入。蓝色实心为明票，橙色虚线斜纹为暗票。XOX48 核对时间：${annualVotes.date}。</p>
     <p>${personal?`张倩明票人均折合 <b>${money(z.light/annual.count)}</b>，前 20 名粉丝合计 <b>${money(top)}</b>，其余 ${annual.count-20} 人合计 ${money(z.light-top)}。距前一名差 ${money(rows[z.rank-2].final-z.final)}，距第 32 名差 ${money(rows[31].final-z.final)}。`:
     `全榜 ${annual.members.length} 人明票折合 <b>${money(total)}</b>。官方前 48 名人均折合 ${money(sum(rows,'final')/48)}，其中冠军折合 ${money(rows[0].final)}。全榜明票与官方前 48 名有重叠，不能相加。`}</p>`+
@@ -29,6 +43,7 @@
       return `<tr><td>#${i}</td><td>${fmt(n)}</td><td>${money(n)}</td><td>${d<0?'落后 ':d>0?'领先 ':'持平 '}${money(Math.abs(d))}</td></tr>`;
     }))+
     details('队伍金额排行 · 仅计官方前 48 名',['队伍','席位','官方折合','明票折合','暗票折合'],teams.map(t=>`<tr class="${t.team==='SNH/S2'?'z':''}"><td>${t.team}</td><td>${t.count}</td><td>${money(t.final)}${bar(t.light,t.final)}</td><td class="light">${money(t.light)}</td><td class="dark">${money(t.final-t.light)}</td></tr>`))+
+    details('张倩应援会 · 三年合计 '+fmt(supportTotal)+' 票 · '+money(supportTotal),['年度昵称','明票','折合金额'],support.map(r=>`<tr><td class="fan">${r.y} · ${escapeName(r.name)}</td><td>${fmt(r.votes)}</td><td>${money(r.votes)}</td></tr>`))+
     details('张倩 · 前 20 名粉丝贡献折算',['粉丝','明票','折合金额','占明票'],fans.map(([n,v],i)=>`<tr><td class="fan">${i+1}. ${escapeName(n)}</td><td>${fmt(v)}</td><td>${money(v)}</td><td>${pct(v/z.light)}</td></tr>`))+
     details('张倩 · 计票礼物折算',['面值','数量','明票','折合金额'],annual.gifts.map(([n,v,q])=>`<tr><td>${escapeName(n)}</td><td>${q}</td><td>${fmt(v*10)}</td><td>${money(v*10)}</td></tr>`));
   }

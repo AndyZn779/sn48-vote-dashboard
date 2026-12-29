@@ -16,15 +16,15 @@
   function plot(i, categories, lines, unit='票', axis={}, horizontal=false){
     const node=byId(i);
     if(!node)return;
-    const cat={type:'category',data:categories,axisLabel:{color:ink,interval:horizontal?0:'auto',width:105,overflow:'truncate'}};
+    const cat={type:'category',data:categories,axisLabel:{color:ink,interval:horizontal?0:'auto',width:105,overflow:'truncate',formatter:n=>n===zqSupport.key?'西米露补给站 /\n冬日部防卫队\n（应援会）':n}};
     const value={type:'value',axisLabel:{color:ink,formatter:label,hideOverlap:true},splitLine:{lineStyle:{color:'#8294b333'}},...axis};
-    const labels=lines.length===1&&categories.length<=20;
+    const labels=categories.length<=20 && (lines.length===1 || (categories.length===3 && lines.every(s=>s.type==='line')));
     echarts.init(node).setOption({
       color:colors,legend:{show:lines.length>1,textStyle:{color:ink},type:'scroll',pageTextStyle:{color:ink}},
       tooltip:{trigger:'axis',confine:true,renderMode:'richText',valueFormatter:n=>n==null?'-':fmt(n)+unit+(unit==='票'?' / '+money(n):'')},
       grid:{left:6,right:horizontal?70:25,top:44,bottom:15,containLabel:true},
       xAxis:horizontal?value:cat,yAxis:horizontal?cat:value,
-      series:lines.map(s=>({barMaxWidth:50,symbolSize:7,label:{show:labels,position:horizontal?'right':'top',color:ink,formatter:p=>unit===''?String(p.value):label(p.value)},...s}))
+      series:lines.map((s,j)=>({barMaxWidth:64,symbolSize:7,labelLayout:{hideOverlap:true},label:{show:labels,position:lines.length>1&&j%2?'bottom':horizontal?'right':'top',color:ink,formatter:p=>unit===''?String(p.value):label(p.value)+(unit==='%'?'%':'')},...s}))
     });
   }
   function group(){
@@ -58,15 +58,29 @@
     const sum=document.getElementById('sumCards');
     if(sum)sum.innerHTML=years.map((y,i)=>y+' 明票 #'+rank[i]+' · '+fmt(light[i])+' 票 · '+money(light[i])+' · '+annual[i].count+' 人').join('<br>');
     plot(1,years,[series('明票',rank,'line'),series('官方',official.map((r,i)=>r?electionFinals[years[i]].indexOf(r)+1:null),'line')],'名',{inverse:true,min:30,max:65});
-    plot(2,years,[{...series('明票',light),stack:'scores'},{...series('暗票差额',official.map(r=>r?(r[4]-r[1])/10:null)),stack:'scores',itemStyle:{color:'rgba(245,157,48,.12)',borderColor:'#e68a20',borderType:'dashed',borderWidth:1.5,decal:{symbol:'rect',dashArrayX:[1,0],dashArrayY:[2,4],rotation:-0.8,color:'#e68a20'}}}]);
+    byId(2).style.height='330px';
+    const lightLabel={show:true,position:'inside',color:'#fff',fontWeight:'bold',fontSize:11,formatter:p=>'明票\n'+fmt(p.value)};
+    const darkLabel={show:true,position:'top',distance:5,fontSize:11,
+      rich:{sum:{fontWeight:'bold',color:ink,fontSize:11,lineHeight:17},gap:{color:report?'#a84600':'#ffbd6c',fontSize:11}},
+      formatter:p=>p.value==null?'':'{sum|总 '+fmt(official[p.dataIndex][4]/10)+'}\n{gap|暗 +'+fmt(p.value)+'}'};
+    plot(2,years,[{...series('明票',light),stack:'scores',label:lightLabel},{...series('暗票差额',official.map(r=>r?(r[4]-r[1])/10:null)),stack:'scores',label:darkLabel,itemStyle:{color:'rgba(245,157,48,.12)',borderColor:'#e68a20',borderType:'dashed',borderWidth:1.5,decal:{symbol:'rect',dashArrayX:[1,0],dashArrayY:[2,4],rotation:-0.8,color:'#e68a20'}}}],'票',{max:28000});
     plot(3,years,[series('粉丝数',annual.map(a=>a.count))],'人');
     plot(4,years,[1,5,10,20].map(k=>series('前'+k,percent(k),'line')),'%');
     plot(5,years,[series('头号粉丝',annual.map(a=>a.top[0][1]))]);
     plot(6,years,[series('基尼系数',annual.map(a=>a.gini),'line')],'',{min:.8,max:1});
     if(byId(7)){
-      const names=[...new Set(annual.flatMap(a=>a.top.map(f=>f[0])))].reverse();
+      const grouped=annual.map(a=>{
+        const votes=new Map();
+        for(const [n,v] of a.top){
+          const key=zqSupport.group(n);
+          votes.set(key,round((votes.get(key)??0)+v));
+        }
+        return votes;
+      });
+      const names=[...new Set(grouped.flatMap(m=>[...m.keys()]))].filter(n=>n!==zqSupport.key).reverse();
+      names.push(zqSupport.key);
       byId(7).style.height=names.length*65+85+'px';
-      plot(7,names,annual.map((a,i)=>({...series(years[i],names.map(n=>a.top.find(f=>f[0]===n)?.[1]??null)),label:{show:true,position:'right',color:ink,fontSize:10}})),'票',{},true);
+      plot(7,names,annual.map((a,i)=>({...series(years[i],names.map(n=>grouped[i].get(n)??null)),label:{show:true,position:'right',color:ink,fontSize:10}})),'票',{},true);
     }
     const gifts=[...new Set(annual.flatMap(a=>a.gifts.map(g=>g[0])))];
     plot(8,years,gifts.map(n=>({...series(n+' 票礼物',annual.map(a=>a.gifts.find(g=>g[0]===n)?.[1]??0)),stack:'gift'})));
