@@ -50,9 +50,11 @@ tbody th{background:#20364b;color:white}td:before{content:attr(data-year);float:
 <div id="cross"></div>
 <p>张倩的单推王：2024、2025 年为顺顺，2026 年为 <b>霞姬</b>（荷兰正宗新疆大盘姬👛）。据补充确认，霞姬明票 1,999.9 票，暗票 2,236.2 票，合计 <b>4,236.1 票</b>（折合 ¥148,263.50）。当年明票第一仍为顺顺。</p>
 <form role="search">
-<input type="search" aria-label="搜索" placeholder="成员、单推王、作品或队伍">
+<input type="search" aria-label="搜索" placeholder="成员、单推王、作品、队伍或状态">
 <select aria-label="年份"><option value="">三年对照</option><option>2026</option><option>2025</option><option>2024</option></select>
-<select aria-label="范围"><option value="">全部成员</option><option value="top">入选前 48 名的成员</option><option value="extra">入选补充名单的成员</option></select>
+<select aria-label="范围"><option value="">全部成员</option>
+<optgroup label="单推王名单"><option value="top">入选前 48 名的成员</option><option value="extra">入选补充名单的成员</option></optgroup>
+<optgroup label="成员状态"><option>未入团</option><option>已退团</option><option>毕业</option><option>升堂</option></optgroup></select>
 <select aria-label="对比"><option value="">全部成员</option><option value="any">至少两年相同</option><option value="repeat">连续两年及以上</option><option value="three">连续三年</option><option value="return">隔年回归</option><option value="multi">已确认跨成员</option></select>
 </form>
 <output aria-live="polite"></output>
@@ -64,6 +66,23 @@ tbody th{background:#20364b;color:white}td:before{content:attr(data-year);float:
 const $=s=>document.querySelector(s);
 const years=[2024,2025,2026];
 const members=Map.groupBy(kings,r=>r.name);
+// Keep absence reasons separate from supporter records and repeat counts.
+const statuses=new Map();
+function recordStatus(names,years,label){
+  for(const name of names.split(' ')){
+    if(!statuses.has(name))statuses.set(name,new Map());
+    for(const y of years)statuses.get(name).set(y,label);
+  }
+}
+recordStatus('蒋夏羽 盛乐 张雷雷 黄紫怡 钟亚男 陈俞希 龚晨美 康楚翊 覃柯蒙 阙佳慧 金泓言 李子忻 杨秋野 王佳琪 朱玥彤 郭依晨 谢珊珊 李嘉怡 王禹诺 郝茹馨',[2024],'未入团');
+recordStatus('沈馨 蒋欣洳 李继醇 曾昕妍 刘思雨 王天娇 葛俊言 张宸 刘诗彤 李婷 黄孟浠 柳雨呈 曹可甜 刘婧阳 徐佳琳 陈嘉仪 应籽言 郑柯炜 钟郭菲杨 丁小凡 韩云伊 何绮多 黄子珊 黄子欣 吉雅楠 李沁洁 刘钇霏 秦箐忆 杨宝君 臧文萱 曾雪婷',[2024,2025],'未入团');
+recordStatus('黄怡慈 陈雨孜 卢天惠 陈蓁蓁 梁娇 林芝 郑照暄 梁乔 冯思佳 孙语姗 尤可莹 梁怀方 王思予 吴睿莎 张羽多 谢珊珊 李嘉怡 王禹诺 郝茹馨',[2026],'已退团');
+recordStatus('王奕 周诗雨 郑丹妮 费沁源 张润 杨若惜 黄恩茹 马玉灵 彭嘉敏 邵雪聪 朱涵佳 张睿婕 郭爽 郝婧怡 张月铭 何阳青青 王依柳 谢天依 左婧媛 陈真允一 卢晨昕 罗颍宸 王紫澍 温冰冰 吴欣怡 夏奕欣 张曼妮 马蕴珊 吴羽霏 庄雅雯',[2025,2026],'已退团');
+recordStatus('袁一琦',[2025,2026],'升堂');
+recordStatus('刘力菲 唐莉佳 曾艾佳 沈小爱',[2025,2026],'2025 年毕业');
+recordStatus('韩家乐 赵天杨 刘洁',[2025],'无单推王记录（2026 年毕业）');
+recordStatus('刘增艳 田姝丽 韩家乐 赵天杨 刘洁',[2026],'2026 年毕业');
+recordStatus('宋昕冉 柏欣妤 青钰雯 金莹玥',[2026],'未参选（2027 年毕业）');
 // Confirmed years are scoped to a member, never to all uses of a nickname.
 const confirmedYears=new Map([
   ['郑照暄',[2024,2025]],
@@ -119,11 +138,19 @@ const norm=s=>s.replace(/\s/g,'').toLowerCase();
 function draw(){
   const cols=years.filter(y=>!year.value||y===+year.value);
   // Select members by scope without dropping their other years from the comparison.
-  const rows=groups.filter(g=>g.some(r=>
-    cols.includes(r.year)&&(!scope.value||((r.rank>0&&r.rank<=48)===(scope.value==='top'))))&&g.some(r=>
-    cols.includes(r.year)&&
-    [r.name,r.id,r.song,r.team,r.alias||'',crossByRecord.get(r)?.codes||'',...(crossByRecord.get(r)?.rows.map(x=>x.id)||[])].some(s=>norm(s).includes(norm(search.value)))&&
-    (!mode.value||matches[mode.value](r))));
+  const query=norm(search.value);
+  const rows=groups.filter(g=>{
+    const name=g[0].name;
+    const records=g.filter(r=>cols.includes(r.year));
+    const labels=cols.map(y=>statuses.get(name)?.get(y)).filter(Boolean);
+    if(scope.value==='top'||scope.value==='extra'){
+      if(!records.some(r=>(r.rank>0&&r.rank<=48)===(scope.value==='top')))return false;
+    }else if(scope.value&&!labels.some(s=>s.includes(scope.value)))return false;
+    const compared=mode.value?records.filter(matches[mode.value]):records;
+    if(mode.value&&!compared.length)return false;
+    return [name,...labels].some(s=>norm(s).includes(query))||compared.some(r=>
+      [r.id,r.song,r.team,r.alias||'',crossByRecord.get(r)?.codes||'',...(crossByRecord.get(r)?.rows.map(x=>x.id)||[])].some(s=>norm(s).includes(query)));
+  });
   const rank=g=>g.find(r=>r.year===cols.at(-1))?.rank||999;
   rows.sort((a,b)=>rank(a)-rank(b));
   $('output').textContent=rows.length+' 位成员 · '+(rows.length?'按 '+cols.at(-1)+' 年终榜排序'+(year.value?'':'，展示三年全部已收录记录'):'没有匹配记录');
@@ -132,7 +159,7 @@ function draw(){
     const r=g.find(x=>x.year===y);
     const fan=crossByRecord.get(r);
     const prev=r&&same(r,y-1);
-    return '<td data-year="'+y+'">'+(!r?'<small>未收录</small>':
+    return '<td data-year="'+y+'">'+(!r?'<small>'+(statuses.get(g[0].name)?.get(y)||'未收录')+'</small>':
       '<b>'+(r.alias||r.id)+'</b>'+(r.alias?'<small>海报：'+r.id+'</small>':'')+
       (r.rank?'<small>终榜 #'+r.rank+' · 成员总票 '+(r.total==null?'未公布':r.total.toLocaleString('zh-CN',{minimumFractionDigits:1}))+'</small>':'')+
       '<small>'+r.team+' · '+r.song+'</small>'+
