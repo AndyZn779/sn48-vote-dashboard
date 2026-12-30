@@ -40,7 +40,7 @@ tbody th{background:#20364b;color:white}td:before{content:attr(data-year);float:
 <form role="search">
 <input type="search" aria-label="搜索" placeholder="成员、单推王、作品或队伍">
 <select aria-label="年份"><option value="">三年对照</option><option>2026</option><option>2025</option><option>2024</option></select>
-<select aria-label="范围"><option value="">全部记录</option><option value="top">仅前 48 名</option><option value="extra">仅补充名单</option></select>
+<select aria-label="范围"><option value="">全部成员</option><option value="top">入选前 48 名的成员</option><option value="extra">入选补充名单的成员</option></select>
 <select aria-label="对比"><option value="">全部成员</option><option value="repeat">同成员连续两年及以上同名</option><option value="three">同成员三年同名</option><option value="multi">同年跨成员同名</option></select>
 </form>
 <output aria-live="polite"></output>
@@ -66,14 +66,15 @@ const [search,year,scope,mode]=$('form').elements;
 const norm=s=>s.replace(/\s/g,'').toLowerCase();
 function draw(){
   const cols=years.filter(y=>!year.value||y===+year.value);
-  const groups=Map.groupBy(kings.filter(r=>cols.includes(r.year)&&
-    (!scope.value||((r.rank>0&&r.rank<=48)===(scope.value==='top')))),r=>r.name);
-  const rows=[...groups.values()].filter(g=>g.some(r=>
+  // Select members by scope without dropping their other years from the comparison.
+  const rows=[...members.values()].filter(g=>g.some(r=>
+    cols.includes(r.year)&&(!scope.value||((r.rank>0&&r.rank<=48)===(scope.value==='top'))))&&g.some(r=>
+    cols.includes(r.year)&&
     [r.name,r.id,r.song,r.team,r.alias||''].some(s=>norm(s).includes(norm(search.value)))&&
     (!mode.value||(mode.value==='three'?three(r):mode.value==='multi'?shared(r).length:same(r,r.year-1)||same(r,r.year+1)))));
   const rank=g=>g.find(r=>r.year===cols.at(-1))?.rank||999;
   rows.sort((a,b)=>rank(a)-rank(b));
-  $('output').textContent=rows.length+' 位成员 · '+(rows.length?'按 '+cols.at(-1)+' 年终榜排序，保留匹配成员的同期对照':'没有匹配记录');
+  $('output').textContent=rows.length+' 位成员 · '+(rows.length?'按 '+cols.at(-1)+' 年终榜排序'+(year.value?'':'，展示三年全部已收录记录'):'没有匹配记录');
   $('thead').innerHTML='<tr><th>成员</th>'+cols.map(y=>'<th>'+y+' 年单推王</th>').join('')+'</tr>';
   $('tbody').innerHTML=rows.map(g=>'<tr class="'+(g[0].name==='张倩'?'focus':'')+'"><th>'+g[0].name+'</th>'+cols.map(y=>{
     const r=g.find(x=>x.year===y);
@@ -81,7 +82,7 @@ function draw(){
     return '<td data-year="'+y+'">'+(!r?'<small>未收录</small>':
       '<b>'+(r.alias||r.id)+'</b>'+(r.alias?'<small>海报：'+r.id+'</small>':'')+
       '<small>'+(r.rank?'#'+r.rank+' · ':'')+r.team+' · '+r.song+'</small>'+
-      (same(r,y-1)?'<em>与上年同名</em>':'')+
+      (same(r,y-1)?'<em>'+(year.value?(y-1)+' 年同名：'+r.id:'与上年同名')+'</em>':'')+
       (other.length?'<em>同年同名：'+other.map(x=>x.name).join('、')+'</em>':''))+'</td>';
   }).join('')+'</tr>').join('');
 }
