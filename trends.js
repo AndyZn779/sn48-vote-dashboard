@@ -69,15 +69,37 @@
     plot(5,years,[series('头号粉丝',annual.map(a=>a.top[0][1]))]);
     plot(6,years,[series('基尼系数',annual.map(a=>a.gini),'line')],'',{min:.8,max:1});
     if(byId(7)){
-      const rows=zqSupport.rows.slice().reverse();
-      byId(7).style.height=rows.length*70+85+'px';
-      plot(7,rows.map(r=>r.name),years.map(y=>({
-        ...series(y,rows.map(r=>r.byYear[y]?r.byYear[y].votes/10:null)),
-        label:{show:true,position:'right',color:ink,fontSize:11,formatter:p=>{
-          const entry=rows[p.dataIndex].byYear[y];
-          return entry?fmt(p.value)+(entry.rank?'':' *'):'';
-        }}
-      })),'票',{},true);
+      const rows=zqSupport.rows;
+      const max=Math.max(...rows.flatMap(r=>Object.values(r.byYear).map(e=>e.votes)));
+      const add=(parent,tag,text='')=>{
+        const node=document.createElement(tag);
+        node.textContent=text;
+        parent.append(node);
+        return node;
+      };
+      rows.forEach((r,i)=>{
+        const section=add(byId(7),'section');
+        const header=add(section,'header');
+        add(header,'b',(i+1)+'. '+r.name);
+        add(header,'span',fmt(r.total/10)+' 票 · '+money(r.total/10));
+        years.forEach((year,j)=>{
+          const line=add(section,'div');
+          line.className='fanYear';
+          add(line,'time',year).style.color=colors[j];
+          const ids=add(line,'span');
+          const entry=r.byYear[year];
+          if(!entry){ids.textContent='未匹配';return;}
+          for(const a of entry.accounts){
+            const rank=a.rank?'#'+a.rank:'榜外';
+            add(ids,'small',a.raw+' · '+rank+(entry.accounts.length>1?' · '+fmt(a.votes/10)+' 票':''));
+          }
+          const fill=add(add(line,'i'),'em');
+          fill.style.background=colors[j];
+          fill.style.width=(100*entry.votes/max)+'%';
+          add(line,'strong',fmt(entry.votes/10)+' 票');
+          add(line,'b',money(entry.votes/10));
+        });
+      });
     }
     const gifts=[...new Set(annual.flatMap(a=>a.gifts.map(g=>g[0])))];
     plot(8,years,gifts.map(n=>({...series(n+' 票礼物',annual.map(a=>a.gifts.find(g=>g[0]===n)?.[1]??0)),stack:'gift'})));

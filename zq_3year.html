@@ -19,6 +19,21 @@ body{background:#0a0e1a;color:#e0e0e0;font-family:sans-serif;padding:0;margin:0}
 .cd{background:linear-gradient(180deg,rgba(20,25,50,.9),rgba(15,18,35,.95));border:1px solid rgba(102,126,234,.12);border-radius:10px;padding:14px}
 .cd h3{font-size:14px;font-weight:600;color:#c0c8e0;margin-bottom:10px;text-align:center}
 .ch{width:100%;height:300px}
+#c7{font-size:14px;color:#d7e3fa;font-variant-numeric:tabular-nums;text-align:left}
+#c7 section{border-top:1px solid #34415c;margin-top:16px;padding-top:12px}
+#c7 header{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;color:white}
+#c7 .fanYear{display:grid;grid-template-columns:45px 2fr 2fr 82px 110px;align-items:center;gap:10px;margin:10px 0}
+#c7 .fanYear span{overflow-wrap:anywhere;white-space:pre-wrap}
+#c7 .fanYear small{display:block;color:#bfcee5;font-size:13px}
+#c7 .fanYear i{height:10px;background:#293452}
+#c7 .fanYear em{display:block;height:100%;min-width:2px}
+#c7 .fanYear strong,#c7 .fanYear b{text-align:right}
+@media(max-width:780px){
+ #c7 .fanYear{grid-template-columns:42px 1fr auto;gap:4px}
+ #c7 .fanYear span{grid-column:2/4}
+ #c7 .fanYear i{grid-column:1/4;height:6px}
+ #c7 .fanYear strong{grid-column:1/3;text-align:left}
+}
 .ch-sm{width:100%;height:220px}
 .full{grid-column:1/-1}
 .ft{text-align:center;color:#445;font-size:11px;padding:16px;margin-top:12px}
@@ -27,9 +42,9 @@ body{background:#0a0e1a;color:#e0e0e0;font-family:sans-serif;padding:0;margin:0}
 </head>
 <body>
 <link rel="stylesheet" href="home-nav.css">
-<nav class="home-nav"><a href="index.html?v=home1">← 返回首页</a></nav>
+<nav class="home-nav"><a href="index.html?v=ids29">← 返回首页</a></nav>
 <div class="hdr"><h1>张倩 · 三年总选完整数据对比</h1><p>2024 → 2025 → 2026 · 排名 · 票数 · 粉丝 · 礼物 · 共10组图表</p></div>
-<script src="finals-data.js?v=rank66"></script><script src="annual.js"></script><script src="finals.js?v=fans43" data-page="zq_3year"></script>
+<script src="finals-data.js?v=rank66"></script><script src="annual.js"></script><script src="finals.js?v=ids29" data-page="zq_3year"></script>
 
 <div class="c">
 <div class="s" id="sumCards"></div>
@@ -42,7 +57,7 @@ body{background:#0a0e1a;color:#e0e0e0;font-family:sans-serif;padding:0;margin:0}
 <div class="s"><div class="st">▶ 粉丝分析</div><div class="g">
 <div class="cd"><h3>头号粉丝票数对比 (条形图)</h3><div id="c5" class="ch-sm"></div></div>
 <div class="cd"><h3>基尼系数 (折线图)</h3><div id="c6" class="ch-sm"></div></div>
-<div class="cd full"><h3>历年 Top20 粉丝对比 · 按三年累计票数排序</h3><p style="text-align:center;font-size:13px">* 当年未进 Top20 的明票，空白表示未匹配到记录</p><div id="c7" class="ch"></div></div>
+<div class="cd full"><h3>历年 Top20 粉丝对比 · 按三年累计票数排序</h3><p style="text-align:center;font-size:13px">按人合计，含榜外明票 · ID 为当年完整昵称，名次为原账号排名</p><div id="c7"></div></div>
 </div></div>
 <div class="s"><div class="st">▶ 礼物分析</div><div class="g">
 <div class="cd full"><h3>礼物构成对比 (堆叠条形图)</h3><div id="c8" class="ch"></div></div>
@@ -53,6 +68,6 @@ body{background:#0a0e1a;color:#e0e0e0;font-family:sans-serif;padding:0;margin:0}
 </div></div>
 </div>
 <div class="ft">数据来源: xox48.top</div>
-<script src="trends.js?v=fans43"></script>
+<script src="trends.js?v=ids29"></script>
 </body>
 </html>

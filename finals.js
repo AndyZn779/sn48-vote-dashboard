@@ -23,6 +23,7 @@ const zqSupport = (() => {
     ["张倩的冬日部防卫队👛","张倩应援会"],
     ["TTTiantian","TianTian"],
     ["🐑🐑🐑～","🐑🐑🐑"],
+    ["草原之王🐏🐏🐏","🐑🐑🐑"],
     ["从涵意👛","从涵意"],
     ["冰美式不要钱👛（冰姐版）","冰美式"],
     ["香蕉学姐窝爱泥👛","香蕉学姐"],
@@ -44,17 +45,18 @@ const zqSupport = (() => {
   const extra = {
     2024: [["冰美式是本体(低头赶路版)",100],["交杂陨石",12],["夏日烦恼风",10]],
     2025: [["撒豆不球洞",610],["忆白不白（lsoavgeo）",560],["豆猫(倩宝单推)",390],["是花花呀",170],["是鲨鱼哟",80],["杼熠",30],["淞凌（已老实",20],["万里星芒",10]],
-    2026: [["夏日烦恼风",2260],["杂交陨石👛",1010],["希望睡个好觉",770],["453（只爱张倩版",380],["橙前咲面👛",360],["司辰",100],["橘夏里的星星沙O_o",100],["白鹄hú💓👛",50],["Navis",10]]
+    2026: [["夏日烦恼风",2260],["草原之王🐏🐏🐏",1314,29],["杂交陨石👛",1010],["希望睡个好觉",770],["453（只爱张倩版",380],["橙前咲面👛",360],["司辰",100],["橘夏里的星星沙O_o",100],["白鹄hú💓👛",50],["Navis",10]]
   };
   const fans = new Map();
   const years = [2024,2025,2026];
   for (const year of years) {
     const top = annualVotes[year].top.map(([n,v])=>[n,Math.round(v*10)]);
-    [...top,...extra[year]].forEach(([raw,v],i)=>{
+    [...top,...extra[year]].forEach(([raw,v,rank],i)=>{
       const name = label(raw);
       if (!fans.has(name)) fans.set(name,{name,total:0,byYear:{}});
       const fan = fans.get(name);
-      const entry = fan.byYear[year] ??= {votes:0,rank:i<20?i+1:null};
+      const entry = fan.byYear[year] ??= {votes:0,accounts:[]};
+      entry.accounts.push({raw,votes:v,rank:i<20?i+1:rank});
       entry.votes += v;
       fan.total += v;
     });
@@ -97,7 +99,8 @@ const zqSupport = (() => {
       const cells=years.map(y=>{
         const entry=byYear[y];
         if(!entry)return '<td>未匹配</td>';
-        return `<td>${cell(entry.votes)}<small class="light">${entry.rank?'#'+entry.rank:'榜外'}</small></td>`;
+        const ids=entry.accounts.map(a=>`<small class="light">${a.rank?'#'+a.rank:'榜外'} · ${escapeName(a.raw)}${entry.accounts.length>1?' · '+fmt(a.votes)+' 票':''}</small>`).join('');
+        return `<td class="account">${cell(entry.votes)}${ids}</td>`;
       });
       return `<tr><td>${i+1}. ${escapeName(name)}</td>${cells.join('')}<td class="official">${cell(total)}</td></tr>`;
     });
@@ -138,6 +141,7 @@ const zqSupport = (() => {
       .bar em{flex:1;min-width:0;border:1px dashed #ac5000;background:repeating-linear-gradient(125deg,#fff5e6 0 3px,#ffba69 3px 5px)}
       small{display:block;font-size:13px;font-weight:600}
       td.fan{max-width:140px;white-space:normal;overflow-wrap:anywhere}
+      td.account{min-width:150px;max-width:215px;white-space:normal;overflow-wrap:anywhere}
       .trend{display:grid;grid-template-columns:44px 1fr;align-items:center;gap:4px 8px}
       .trend .bar{height:15px;margin:0}
       .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:12px 0}
