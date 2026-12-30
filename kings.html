@@ -23,6 +23,7 @@ th,td{padding:12px;text-align:left;border-bottom:1px solid #dae1ea;vertical-alig
 thead th{background:#20364b;color:white;position:sticky;top:0}
 th:first-child{width:15%}
 small{display:block;font-size:13px}
+.member-status{color:#565795;font-weight:bold;text-wrap:balance}
 tr:hover,tr.focus{background:#eef9f6}
 em{font-style:normal;color:#a03a59;font-size:13px;display:block}
 #cross{border-block:1px solid #dce3eb;margin-bottom:18px;padding:12px 0}
@@ -159,7 +160,7 @@ function draw(){
     const r=g.find(x=>x.year===y);
     const fan=crossByRecord.get(r);
     const prev=r&&same(r,y-1);
-    return '<td data-year="'+y+'">'+(!r?'<small>'+(statuses.get(g[0].name)?.get(y)||'未收录')+'</small>':
+    return '<td data-year="'+y+'">'+(!r?'<span class="member-status">'+(statuses.get(g[0].name)?.get(y)||'未收录')+'</span>':
       '<b>'+(r.alias||r.id)+'</b>'+(r.alias?'<small>海报：'+r.id+'</small>':'')+
       (r.rank?'<small>终榜 #'+r.rank+' · 成员总票 '+(r.total==null?'未公布':r.total.toLocaleString('zh-CN',{minimumFractionDigits:1}))+'</small>':'')+
       '<small>'+r.team+' · '+r.song+'</small>'+
