@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>张倩粉丝留存分析 · SNH48 GROUP</title>
+<style>
+*{box-sizing:border-box}
+:root{--teal:#067766;--blue:#346ac6;--red:#ba4254;--gold:#ab6808;--line:#dce4ea;--muted:#526579}
+body{margin:0;color:#192d43;background:white;font:15px/1.6 "Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main,nav,footer{width:min(1120px,92%);margin:auto}
+nav,.row,.head,.tabs{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+nav{padding:16px 0;border-bottom:1px solid var(--line)}
+a{text-decoration:none;color:var(--teal);font-weight:bold}a:hover{text-decoration:underline}
+header{padding:26px 0 20px}h1,h2,h3,p{margin:0}
+h1{font-size:30px}h2{font-size:21px;margin-bottom:14px}h3{font-size:17px;margin-bottom:8px}
+p{margin:6px 0;color:var(--muted)}small{font-size:13px;color:var(--muted)}
+section{border-top:1px solid var(--line);padding:24px 0}
+.two,.three{display:grid;gap:36px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.three{grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+strong{font-size:22px}b{font-weight:650}
+.track{background:#edf1f5;border-radius:3px;overflow:hidden;height:12px;margin:6px 0 10px;display:flex}
+.track i{display:block;height:100%}
+.pos{color:var(--teal)}.neg{color:var(--red)}.new{color:var(--blue)}.back{color:var(--gold)}
+.flow{display:grid;grid-template-columns:102px 1fr 144px;gap:10px;align-items:center;padding:6px 0}
+.flow .track{position:relative;margin:0;height:18px;background:linear-gradient(90deg,#faf0f1 39.7%,#a0b0c1 39.7% 40.3%,#ebf6f3 40.3%)}
+.flow i{position:absolute;min-width:1px}
+.num{text-align:right;line-height:1.45}.num small{display:block}
+.total{border-top:1px solid var(--line);padding:12px 0}
+.note{padding:12px 14px;background:#f0f7f6;border-left:3px solid var(--teal);color:#244a47;margin-top:12px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.pair>div{border-left:2px solid var(--line);padding-left:10px}
+.pair b,.pair small{display:block}
+.entry{margin:14px 0}
+.head{margin-bottom:16px}.head h2{margin:0}
+.tabs{gap:0;background:#eaf0f4;padding:3px;border-radius:6px}
+button{font:inherit;font-weight:bold;cursor:pointer;color:#425569;background:transparent;border:0;border-radius:4px;padding:5px 14px}
+button[aria-pressed=true]{background:var(--teal);color:white}
+table{width:100%;border-collapse:collapse;text-align:right;font-size:14px}
+th,td{padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{background:#f3f6f9}td:first-child,th:first-child{text-align:left}
+td small{display:block}
+footer{padding:16px 0 30px;border-top:1px solid var(--line);font-size:13px}
+@media(max-width:850px){.two,.three{grid-template-columns:1fr;gap:24px}.three article+article,.two article+article{border-top:1px dashed var(--line);padding-top:18px}}
+@media(max-width:510px){h1{font-size:24px}h2{font-size:19px}strong{font-size:18px}body{font-size:14px}.flow{grid-template-columns:84px 1fr 112px;gap:6px}small{font-size:12px}td,th{padding:8px 3px;font-size:12px}td small{font-size:11px}button{padding:5px 10px}.pair{gap:6px}.pair>div{padding-left:6px}nav{font-size:13px}.flow b{display:block}}
+</style>
+</head>
+<body>
+<nav><a href="index.html?v=flow1">← 总选数据导航</a><a href="zq_3year.html?v=fans43">张倩三年对比 ↗</a></nav>
+<main>
+<header>
+<div class="row"><h1>张倩粉丝留存分析</h1><small>2024 至 2026 年 · 明票 · 35 元 / 票</small></div>
+<p>2025 年新粉和留存老粉一起推高了票数。2026 年留存老粉净减投 963.6 票，新粉和回归粉补上缺口后，全年仍增加 2,993.5 票。</p>
+</header>
+<div class="three" id="annual"></div>
+<section style="margin-top:24px">
+<h2>明票增长来自哪里？</h2>
+<div class="two" id="flows"></div>
+</section>
+<section><h2>谁留下了，谁离开了？</h2><div class="two" id="people"></div>
+<p class="note">两次人数留存率都在 22% 左右，但 2026 年留下的 68 组粉丝，上一年贡献了 84.63% 的明票。人数流失比例不能直接当成票数损失比例。</p></section>
+<section><h2>留存老粉与新粉的贡献</h2><div id="mix" class="two"></div></section>
+<section><h2>连续三年投票的 26 组粉丝</h2><div id="core" class="three"></div>
+<p class="note" id="coreNote"></p></section>
+<section><h2>2025 年新增的 251 组粉丝，次年留下多少？</h2>
+<div id="repeat" class="two"></div>
+<p class="note">2026 年留存老粉净减投的 963.6 票，可以拆成两部分：连续三年投票的 26 组减少 1,003.5 票，2025 年首次出现并留存的 42 组增加 39.9 票。</p></section>
+<section>
+<div class="head"><h2>个人与应援会贡献变化</h2>
+<div class="tabs" id="period"><button aria-pressed="false">2025</button><button aria-pressed="true">2026</button></div></div>
+<div class="tabs" id="kind" style="width:fit-content"><button aria-pressed="true">老粉加投</button><button aria-pressed="false">老粉减投</button><button aria-pressed="false">新粉贡献</button></div>
+<div id="leaders" aria-live="polite"></div>
+</section>
+<section><h2>统计口径</h2>
+<p>使用 XOX48 的 854 条张倩年度粉丝记录。2026 年的 288 条记录中有 9 条为零票，故有效投票数按 279 组计算。应援会按一个对象统计。仅计算可对应到昵称的明票，不含暗票；金额按每票 35 元折算，不代表实际消费。</p>
+<p>按已确认的改名关系和完全相同的昵称跨年匹配。留存指相邻两年都有投票；新增指在这三年内首次出现；回归指 2024 年和 2026 年有投票、中间一年未匹配；流失指上年有投票、当年未匹配。未识别的改名可能低估留存，未匹配不等于脱粉。</p>
+</section>
+</main>
+<footer class="row"><a href="https://xox48.top/v2024/#/vote">XOX48 明票数据</a><a href="zq_report.html?v=fans43">历年总选分析报告 ↗</a></footer>
+<script src="retention.js?v=flow1"></script>
+</body>
+</html>
