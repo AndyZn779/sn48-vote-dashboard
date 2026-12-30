@@ -15,7 +15,7 @@ const metrics=items=>'<div class="metrics">'+items.map(([k,v])=>'<div>'+k+'<b>'+
 const cell=s=>'<span>'+esc(s||'—')+'</span>';
 function table(headers,rows,wrap=[]){
   if(!rows.length)return '<p>没有匹配记录</p>';
-  return '<div class="scroll"><table><thead><tr>'+headers.split('|').map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+
+  return '<div class="scroll"><table><thead><tr>'+headers.split('|').map((h,i)=>'<th'+(wrap.includes(i)?' class="left"':'')+'>'+h+'</th>').join('')+'</tr></thead><tbody>'+
     rows.map(row=>'<tr>'+row.map((v,i)=>'<td'+(wrap.includes(i)?' class="wrap"':'')+'>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
 }
 function options(arr,selected){
@@ -192,21 +192,22 @@ function gifts(){
   const unit=val('unit','day'),member=val('member',''),sender=val('sender','');
   const end=val('end','2026-08-08T18:00:16');
   const stop=Date.parse(end+(end.length===16?':00':'')+'+08:00');
-  const list=log.filter(r=>r.type===type&&(!member||member===r.member)&&(!sender||sender===r.sender)&&r.ms<=stop);
+  const pool=tab==='log'?log:log.filter(r=>r.type===type);
+  const list=pool.filter(r=>(!member||member===r.member)&&(!sender||sender===r.sender)&&r.ms<=stop);
   const within=(r,m)=>r.ms>stop-m*60000;
   const data=list.filter(r=>!windowM||within(r,windowM));
-  const choose=(k,l)=>select(k,l,[['','全部'],...[...new Set(log.filter(r=>r.type===type).map(r=>r[k]).concat(val(k,'')).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'zh-CN'))],val(k,''));
+  const choose=(k,l)=>select(k,l,[['','全部'],...[...new Set(pool.map(r=>r[k]).concat(val(k,'')).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'zh-CN'))],val(k,''));
   const tabs=[['members','成员榜'],['senders','粉丝榜'],['time','时间分布'],['sprint','截止前冲刺'],['log','逐笔明细']];
   const go=(tab,opts,label)=>link('gifts',{...Object.fromEntries(params),tab,...opts},label);
   const by=(rows,key)=>[...Map.groupBy(rows,key)].sort((a,b)=>b[1].length-a[1].length);
-  const controls=select('type','礼物',['999','9999'],type)+select('tab','视图',tabs,tab)+choose('member','成员')+choose('sender','粉丝')+
+  const controls=select('tab','视图',tabs,tab)+(tab==='log'?'':select('type','礼物',['999','9999'],type))+choose('member','成员')+choose('sender','粉丝')+
     '<a href="#gifts">重置</a>';
   let html='<div class="tools"><label>统计终点<input data-key="end" type="datetime-local" step="1" value="'+esc(end)+'"></label>'+
     (tab==='sprint'?'':select('minutes','时段',[[0,'全部'],[1,'最后 1 分钟'],[5,'最后 5 分钟'],[30,'最后 30 分钟'],[60,'最后 1 小时']],windowM))+
     (tab==='time'?select('unit','粒度',[['day','按日'],['hour','按小时'],['minute','按分钟']],unit):'')+'</div>';
   const shown=tab==='sprint'?list.filter(r=>within(r,60)):data;
   html+=metrics([['礼物记录',shown.length],['成员',new Set(shown.map(r=>r.member)).size],['粉丝昵称',new Set(shown.map(r=>r.sender)).size]])+
-    '<p>2026 年接口存档 · 北京时间，默认终点为最后一笔记录，并非核定截止时刻。按笔数统计，同昵称汇总，999 与 9999 分开。'+
+    '<p>2026 年接口存档 · 北京时间，默认终点为最后一笔记录，并非核定截止时刻。按笔数统计，同昵称汇总。'+
     (shown.length?'当前记录：'+shown.at(-1).time+' 至 '+shown[0].time:'')+'</p>';
   if(tab==='sprint'){
     const slots=[1,5,30,60];
@@ -218,7 +219,7 @@ function gifts(){
     const max=Math.max(...buckets.map(x=>x[1].length));
     html+=table('时间|次数|成员数|粉丝昵称数',buckets.map(([t,rows])=>[t+(unit==='hour'?' 时':''),rows.length+track(rows.length,max),new Set(rows.map(r=>r.member)).size,new Set(rows.map(r=>r.sender)).size]));
   }else if(tab==='log'){
-    html+=table('成员|粉丝昵称|投出时间|礼物',data.map(r=>[membersLink(r.member),go('senders',{sender:r.sender},r.sender),r.time,r.type]),[1]);
+    html+=table('成员|粉丝昵称|投出时间|礼物',data.map(r=>[membersLink(r.member),go('senders',{sender:r.sender,type:r.type},r.sender),r.time,r.type]),[1]);
   }else{
     const m=tab==='members',key=m?'member':'sender',other=m?'sender':'member';
     const groups=by(data,r=>r[key]);
