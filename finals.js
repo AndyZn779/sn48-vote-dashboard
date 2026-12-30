@@ -61,14 +61,17 @@ const zqSupport = (() => {
       fan.total += v;
     });
   }
-  // User-confirmed 2025 total, already included in the official final score.
+  // Attribute only the gap: these votes already count toward the official score.
   const club = fans.get(key);
-  const confirmed = club.byYear[2025];
-  confirmed.dark = 33275 - confirmed.votes;
-  club.total += confirmed.dark;
+  const confirmations = [[2025,club,33275],[2026,fans.get('霞姬'),42361]].map(([year,fan,total])=>{
+    const entry=fan.byYear[year];
+    entry.dark=total-entry.votes;
+    fan.total+=entry.dark;
+    return {year,fan,entry};
+  });
   const known = entry => entry ? entry.votes + (entry.dark ?? 0) : 0;
   const rows = [...fans.values()].sort((a,b)=>b.total-a.total);
-  return {key,label,years,rows,known,club,confirmed};
+  return {key,label,years,rows,known,club,confirmations};
 })();
 
 (() => {
@@ -95,7 +98,7 @@ const zqSupport = (() => {
     const top=fans.reduce((s,r)=>s+r[1],0);
     const total=annual.members.reduce((s,m)=>s+Math.round(m[1]*10),0);
     const details=(title,head,body)=>`<details><summary>${title}</summary><div class="scroll"><table><thead><tr>${head.map(h=>'<th>'+h+'</th>').join('')}</tr></thead><tbody>${body.join('')}</tbody></table></div></details>`;
-    const {rows:cohort,years,known,club,confirmed}=zqSupport;
+    const {rows:cohort,years,known,club,confirmations}=zqSupport;
     const split=entry=>entry.dark
       ? bar(entry.votes,known(entry))+'<small class="light">明票 '+fmt(entry.votes)+'</small><small class="dark">暗票 +'+fmt(entry.dark)+' · '+money(entry.dark)+'</small>'
       : '';
@@ -124,7 +127,7 @@ const zqSupport = (() => {
     }))+
     details('队伍金额排行 · 仅计官方前 48 名',['队伍','席位','官方折合','明票折合','暗票折合'],teams.map(t=>`<tr class="${t.team==='SNH/S2'?'z':''}"><td>${t.team}</td><td>${t.count}</td><td>${money(t.final)}${bar(t.light,t.final)}</td><td class="light">${money(t.light)}</td><td class="dark">${money(t.final-t.light)}</td></tr>`))+
     details('张倩应援会 · 三年已知 '+fmt(club.total)+' 票 · '+money(club.total),['年度','明票','已确认暗票','已知投入'],support)+
-    `<p class="note">2025 应援会：明票 ${fmt(confirmed.votes)} + 暗票 <b class="dark">${fmt(confirmed.dark)}</b> = ${fmt(known(confirmed))} 票（${money(known(confirmed))}）。按补充数据计入，张倩当年另有 ${fmt(zq(2025).dark-confirmed.dark)} 票暗票未归属。</p>`+
+    confirmations.map(({year,fan,entry})=>`<p class="note">${year} ${escapeName(fan.name)}：明票 ${fmt(entry.votes)} + 暗票 <b class="dark">${fmt(entry.dark)}（${money(entry.dark)}）</b> = ${fmt(known(entry))} 票（${money(known(entry))}）。张倩当年另有 ${fmt(zq(year).dark-entry.dark)} 票暗票未归属。</p>`).join('')+
     details('张倩 · 明票榜前 20 名（不含暗票）',['粉丝','明票','折合金额','占明票'],fans.map(([n,v],i)=>`<tr><td class="fan">${i+1}. ${escapeName(n)}</td><td>${fmt(v)}</td><td>${money(v)}</td><td>${pct(v/z.light)}</td></tr>`))+
     details('历年 Top20 粉丝对比 · 含榜外及已确认暗票 · '+cohort.length+' 组 · '+fmt(combined)+' 票 · '+money(combined),['简称',...years,'累计'],history)+
     details('张倩 · 计票礼物折算',['面值','数量','明票','折合金额'],annual.gifts.map(([n,v,q])=>`<tr><td>${escapeName(n)}</td><td>${q}</td><td>${fmt(v*10)}</td><td>${money(v*10)}</td></tr>`));
@@ -174,7 +177,7 @@ const zqSupport = (() => {
       <select id="year" aria-label="终榜年份"><option>2026</option><option>2025</option><option>2024</option></select></div>
       <div id="summary"></div>
       <div id="amounts"></div>
-      <p class="note">来源：三届官方终榜海报与 XOX48 同年同名成员存档。<b class="dark">暗票差额</b>＝<b class="official">官方计分</b>－<b class="light">明票</b>，占比以官方计分为分母。仅将已确认的 2025 年张倩应援会暗票计入粉丝贡献，官方总票不重复累加。</p>
+      <p class="note">来源：三届官方终榜海报与 XOX48 同年同名成员存档。<b class="dark">暗票差额</b>＝<b class="official">官方计分</b>－<b class="light">明票</b>，占比以官方计分为分母。粉丝已知投入含 2025 年张倩应援会和 2026 年霞姬的已确认暗票，官方总票不重复累加。</p>
       <p><a style="color:inherit" href="kings.html">全团单推王 · 三年伯乐贡献对照 →</a></p><details id="board"><summary>成员明细 · 官方总榜</summary>
       <div class="tools"><input type="search" placeholder="成员、作品或单推王" aria-label="搜索成员">
       <select id="scope" aria-label="成员范围"><option value="all">全部成员</option><option value="near">张倩前后 5 名内</option><option value="team">Team SII</option></select>
