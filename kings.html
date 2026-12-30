@@ -53,16 +53,18 @@ tbody th{background:#20364b;color:white}td:before{content:attr(data-year);float:
 const $=s=>document.querySelector(s);
 const years=[2024,2025,2026];
 const members=Map.groupBy(kings,r=>r.name);
-// Confirmed pairs are scoped to a member, never to all uses of a nickname.
-const confirmedPairs=new Map([
+// Confirmed years are scoped to a member, never to all uses of a nickname.
+const confirmedYears=new Map([
   ['郑照暄',[2024,2025]],
-  ...['杨冰怡','马欣宇','王语晨','杨心渝','唐程成'].map(name=>[name,[2025,2026]]),
+  ['马欣宇',[2024,2025,2026]],
+  ['张琼予',[2024,2025]],
+  ...['杨冰怡','王语晨','杨心渝','唐程成'].map(name=>[name,[2025,2026]]),
   ...['王秭歆','杨宇馨','方琪','潘瑛琪'].map(name=>[name,[2024,2026]])
 ]);
 function same(r,y){
-  const pair=confirmedPairs.get(r.name);
+  const confirmed=confirmedYears.get(r.name);
   return members.get(r.name).find(x=>x.year===y&&
-    (x.id===r.id||(pair?.includes(r.year)&&pair.includes(y))));
+    (x.id===r.id||(confirmed?.includes(r.year)&&confirmed.includes(y))));
 }
 const shared=r=>kings.filter(x=>x.year===r.year&&x.id===r.id&&x.name!==r.name);
 const three=r=>years.every(y=>same(r,y));
