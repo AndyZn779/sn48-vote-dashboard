@@ -102,7 +102,7 @@
     plot(6,years,[series('基尼系数',annual.map(a=>a.gini),'line')],'',{min:.8,max:1});
     if(byId(7)){
       const rows=zqSupport.rows;
-      const max=Math.max(...rows.flatMap(r=>Object.values(r.byYear).map(e=>e.votes)));
+      const max=Math.max(...rows.flatMap(r=>Object.values(r.byYear).map(zqSupport.known)));
       const add=(parent,tag,text='')=>{
         const node=document.createElement(tag);
         node.textContent=text;
@@ -125,11 +125,20 @@
             const rank=a.rank?'#'+a.rank:'榜外';
             add(ids,'small',a.raw+' · '+rank+(entry.accounts.length>1?' · '+fmt(a.votes/10)+' 票':''));
           }
-          const fill=add(add(line,'i'),'em');
-          fill.style.background=colors[j];
+          const track=add(line,'i');
+          const fill=add(track,'em');
+          fill.style.background=entry.dark?'#439ae2':colors[j];
           fill.style.width=(100*entry.votes/max)+'%';
-          add(line,'strong',fmt(entry.votes/10)+' 票');
-          add(line,'b',money(entry.votes/10));
+          if(entry.dark){
+            const dark=add(track,'em');
+            dark.className='darkPart';
+            dark.style.width=(100*entry.dark/max)+'%';
+            add(ids,'small','明票 '+fmt(entry.votes/10)+' 票 · '+money(entry.votes/10));
+            add(ids,'small','暗票 +'+fmt(entry.dark/10)+' 票 · '+money(entry.dark/10)).className='darkText';
+          }
+          const value=zqSupport.known(entry)/10;
+          add(line,'strong',fmt(value)+' 票');
+          add(line,'b',money(value));
         });
       });
     }

@@ -25,7 +25,9 @@ body{background:#0a0e1a;color:#e0e0e0;font-family:sans-serif;padding:0;margin:0}
 #c7 .fanYear{display:grid;grid-template-columns:45px 2fr 2fr 82px 110px;align-items:center;gap:10px;margin:10px 0}
 #c7 .fanYear span{overflow-wrap:anywhere;white-space:pre-wrap}
 #c7 .fanYear small{display:block;color:#bfcee5;font-size:13px}
-#c7 .fanYear i{height:10px;background:#293452}
+#c7 .fanYear i{display:flex;height:10px;background:#293452}
+#c7 .fanYear .darkPart{border:1px dashed #ffac45;background:repeating-linear-gradient(125deg,#513722 0 3px,#f4a141 3px 5px)}
+#c7 .fanYear .darkText{color:#ffbd6c}
 #c7 .fanYear em{display:block;height:100%;min-width:2px}
 #c7 .fanYear strong,#c7 .fanYear b{text-align:right}
 @media(max-width:780px){
@@ -53,9 +55,9 @@ body{background:#0a0e1a;color:#e0e0e0;font-family:sans-serif;padding:0;margin:0}
 </head>
 <body>
 <link rel="stylesheet" href="home-nav.css">
-<nav class="home-nav"><a href="index.html?v=ids29">← 返回首页</a></nav>
+<nav class="home-nav"><a href="index.html?v=club25">← 返回首页</a></nav>
 <div class="hdr"><h1>张倩 · 三年总选完整数据对比</h1><p>2024 → 2025 → 2026 · 排名 · 票数 · 粉丝 · 礼物 · 共13组图表</p></div>
-<script src="finals-data.js?v=rank66"></script><script src="annual.js"></script><script src="finals.js?v=ids29" data-page="zq_3year"></script>
+<script src="finals-data.js?v=rank66"></script><script src="annual.js"></script><script src="finals.js?v=club25" data-page="zq_3year"></script>
 
 <div class="c">
 <div class="s" id="sumCards"></div>
@@ -68,20 +70,20 @@ body{background:#0a0e1a;color:#e0e0e0;font-family:sans-serif;padding:0;margin:0}
 <div class="cd"><h3>Top20 以外的明票贡献</h3><div id="c12" class="mini"></div></div>
 </div></div>
 <div class="s"><div class="st">▶ 粉丝分析</div><div class="g">
-<div class="cd"><h3>头号粉丝票数对比 (条形图)</h3><div id="c5" class="ch-sm"></div></div>
+<div class="cd"><h3>明票第一名票数对比 (条形图)</h3><div id="c5" class="ch-sm"></div></div>
 <div class="cd"><h3>基尼系数 (折线图)</h3><div id="c6" class="ch-sm"></div></div>
 <div class="cd"><h3>前几个账号合计达到一半明票？</h3><div id="c13" class="mini"></div></div>
-<div class="cd full"><h3>历年 Top20 粉丝对比 · 按三年累计票数排序</h3><p style="text-align:center;font-size:13px">按人合计，含榜外明票 · ID 为当年完整昵称，名次为原账号排名</p><div id="c7"></div></div>
+<div class="cd full"><h3>历年 Top20 粉丝对比 · 按三年已知投入排序</h3><p style="text-align:center;font-size:13px">实心为明票，橙色斜纹为已确认暗票 · ID 为当年完整昵称，名次为原账号明票排名</p><div id="c7"></div></div>
 </div></div>
 <div class="s"><div class="st">▶ 礼物分析</div><div class="g">
 <div class="cd full"><h3>礼物构成对比 (堆叠条形图)</h3><div id="c8" class="ch"></div></div>
 </div></div>
 <div class="s"><div class="st">▶ 深度指标</div><div class="g">
 <div class="cd"><h3>平均粉丝投票值 (条形图)</h3><div id="c9" class="ch-sm"></div></div>
-<div class="cd"><h3>头号粉丝占比趋势 (折线图)</h3><div id="c10" class="ch-sm"></div></div>
+<div class="cd"><h3>明票第一名占比趋势 (折线图)</h3><div id="c10" class="ch-sm"></div></div>
 </div></div>
 </div>
 <div class="ft">数据来源: xox48.top</div>
-<script src="trends.js?v=compare13"></script>
+<script src="trends.js?v=club25"></script>
 </body>
 </html>

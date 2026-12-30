@@ -61,8 +61,14 @@ const zqSupport = (() => {
       fan.total += v;
     });
   }
+  // User-confirmed 2025 total, already included in the official final score.
+  const club = fans.get(key);
+  const confirmed = club.byYear[2025];
+  confirmed.dark = 33275 - confirmed.votes;
+  club.total += confirmed.dark;
+  const known = entry => entry ? entry.votes + (entry.dark ?? 0) : 0;
   const rows = [...fans.values()].sort((a,b)=>b.total-a.total);
-  return {key,label,years,rows};
+  return {key,label,years,rows,known,club,confirmed};
 })();
 
 (() => {
@@ -88,23 +94,25 @@ const zqSupport = (() => {
     const top=fans.reduce((s,r)=>s+r[1],0);
     const total=annual.members.reduce((s,m)=>s+Math.round(m[1]*10),0);
     const details=(title,head,body)=>`<details><summary>${title}</summary><div class="scroll"><table><thead><tr>${head.map(h=>'<th>'+h+'</th>').join('')}</tr></thead><tbody>${body.join('')}</tbody></table></div></details>`;
-    const support=[2024,2025,2026].map(y=>{
-      const entries=annualVotes[y].top.filter(([n])=>zqSupport.label(n)===zqSupport.key);
-      return {y,name:entries.map(([n])=>zqSupport.label(n)).join('、'),votes:entries.reduce((s,[,v])=>s+Math.round(v*10),0)};
+    const {rows:cohort,years,known,club,confirmed}=zqSupport;
+    const split=entry=>entry.dark
+      ? bar(entry.votes,known(entry))+'<small class="light">明票 '+fmt(entry.votes)+'</small><small class="dark">暗票 +'+fmt(entry.dark)+' · '+money(entry.dark)+'</small>'
+      : '';
+    const support=years.map(y=>{
+      const e=club.byYear[y];
+      return `<tr><td>${y}</td><td class="light">${cell(e.votes)}</td><td class="dark">${e.dark?cell(e.dark):'未确认'}</td><td>${cell(known(e))}${e.dark?bar(e.votes,known(e)):''}</td></tr>`;
     });
-    const supportTotal=sum(support,'votes');
-    const {rows:cohort,years}=zqSupport;
     const combined=sum(cohort,'total');
     const history=cohort.map(({name,byYear,total},i)=>{
       const cells=years.map(y=>{
         const entry=byYear[y];
         if(!entry)return '<td>未匹配</td>';
         const ids=entry.accounts.map(a=>`<small class="light">${a.rank?'#'+a.rank:'榜外'} · ${escapeName(a.raw)}${entry.accounts.length>1?' · '+fmt(a.votes)+' 票':''}</small>`).join('');
-        return `<td class="account">${cell(entry.votes)}${ids}</td>`;
+        return `<td class="account">${cell(known(entry))}${split(entry)}${ids}</td>`;
       });
       return `<tr><td>${i+1}. ${escapeName(name)}</td>${cells.join('')}<td class="official">${cell(total)}</td></tr>`;
     });
-    const totals=years.map(y=>cohort.reduce((n,r)=>n+(r.byYear[y]?.votes??0),0));
+    const totals=years.map(y=>cohort.reduce((n,r)=>n+known(r.byYear[y]),0));
     history.unshift(`<tr class="z"><td>合计</td>${totals.map(v=>'<td>'+cell(v)+'</td>').join('')}<td>${cell(combined)}</td></tr>`);
     return `<p class="note">每票折合 35 元，含小数票。金额为等值估算，不代表实际消费或收入。蓝色实心为明票，橙色虚线斜纹为暗票。XOX48 核对时间：${annualVotes.date}。</p>
     <p>${personal?`张倩明票人均折合 <b>${money(z.light/annual.count)}</b>，前 20 名粉丝合计 <b>${money(top)}</b>，其余 ${annual.count-20} 人合计 ${money(z.light-top)}。${z.final==null?"官方票差未知。":`距前一名差 ${money(rows[z.rank-2].final-z.final)}，距第 32 名差 ${money(rows[31].final-z.final)}。`}`:
@@ -114,9 +122,10 @@ const zqSupport = (() => {
       return `<tr><td>#${i}</td><td>${fmt(n)}</td><td>${money(n)}</td><td>${z.final==null?"未知":d<0?'落后 ':d>0?'领先 ':'持平 '}${money(Math.abs(d))}</td></tr>`;
     }))+
     details('队伍金额排行 · 仅计官方前 48 名',['队伍','席位','官方折合','明票折合','暗票折合'],teams.map(t=>`<tr class="${t.team==='SNH/S2'?'z':''}"><td>${t.team}</td><td>${t.count}</td><td>${money(t.final)}${bar(t.light,t.final)}</td><td class="light">${money(t.light)}</td><td class="dark">${money(t.final-t.light)}</td></tr>`))+
-    details('张倩应援会 · 三年合计 '+fmt(supportTotal)+' 票 · '+money(supportTotal),['年度昵称','明票','折合金额'],support.map(r=>`<tr><td class="fan">${r.y} · ${escapeName(r.name)}</td><td>${fmt(r.votes)}</td><td>${money(r.votes)}</td></tr>`))+
-    details('张倩 · 前 20 名粉丝贡献折算',['粉丝','明票','折合金额','占明票'],fans.map(([n,v],i)=>`<tr><td class="fan">${i+1}. ${escapeName(n)}</td><td>${fmt(v)}</td><td>${money(v)}</td><td>${pct(v/z.light)}</td></tr>`))+
-    details('历年 Top20 粉丝对比 · 含榜外票 · '+cohort.length+' 组 · '+fmt(combined)+' 票 · '+money(combined),['简称',...years,'累计'],history)+
+    details('张倩应援会 · 三年已知 '+fmt(club.total)+' 票 · '+money(club.total),['年度','明票','已确认暗票','已知投入'],support)+
+    `<p class="note">2025 应援会：明票 ${fmt(confirmed.votes)} + 暗票 <b class="dark">${fmt(confirmed.dark)}</b> = ${fmt(known(confirmed))} 票（${money(known(confirmed))}）。按补充数据计入，张倩当年另有 ${fmt(zq(2025).dark-confirmed.dark)} 票暗票未归属。</p>`+
+    details('张倩 · 明票榜前 20 名（不含暗票）',['粉丝','明票','折合金额','占明票'],fans.map(([n,v],i)=>`<tr><td class="fan">${i+1}. ${escapeName(n)}</td><td>${fmt(v)}</td><td>${money(v)}</td><td>${pct(v/z.light)}</td></tr>`))+
+    details('历年 Top20 粉丝对比 · 含榜外及已确认暗票 · '+cohort.length+' 组 · '+fmt(combined)+' 票 · '+money(combined),['简称',...years,'累计'],history)+
     details('张倩 · 计票礼物折算',['面值','数量','明票','折合金额'],annual.gifts.map(([n,v,q])=>`<tr><td>${escapeName(n)}</td><td>${q}</td><td>${fmt(v*10)}</td><td>${money(v*10)}</td></tr>`));
   }
   const pct = x => (100*x).toFixed(2)+'%';
@@ -164,7 +173,7 @@ const zqSupport = (() => {
       <select id="year" aria-label="终榜年份"><option>2026</option><option>2025</option><option>2024</option></select></div>
       <div id="summary"></div>
       <div id="amounts"></div>
-      <p class="note">来源：三届官方终榜海报与 XOX48 同年同名成员存档。<b class="dark">暗票差额</b>＝<b class="official">官方计分</b>－<b class="light">明票</b>，占比以官方计分为分母。差额不分配给任何粉丝。</p>
+      <p class="note">来源：三届官方终榜海报与 XOX48 同年同名成员存档。<b class="dark">暗票差额</b>＝<b class="official">官方计分</b>－<b class="light">明票</b>，占比以官方计分为分母。仅将已确认的 2025 年张倩应援会暗票计入粉丝贡献，官方总票不重复累加。</p>
       <details id="board"><summary>成员明细 · 官方总榜</summary>
       <div class="tools"><input type="search" placeholder="搜索成员或作品" aria-label="搜索成员">
       <select id="scope" aria-label="成员范围"><option value="all">全部成员</option><option value="near">张倩前后 5 名内</option><option value="team">Team SII</option></select>
