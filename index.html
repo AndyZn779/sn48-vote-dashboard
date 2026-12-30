@@ -29,20 +29,31 @@ nav p{margin-top:10px}
 @media(min-width:821px){section+section nav{grid-template-columns:repeat(2,1fr)}}
 footer{border-top:1px solid #dfe4eb;padding-top:18px;font-size:14px;color:#576679;align-items:flex-start}
 summary{cursor:pointer}
+form{display:flex;gap:8px;margin-top:18px}
+input,button{border:1px solid #ccd7e1;border-radius:6px;font:inherit;padding:9px 14px}
+input{min-width:0;flex:1}button{background:#087669;color:white;cursor:pointer}
 details a{display:block;margin-top:10px}
 @media(max-width:820px){nav{grid-template-columns:1fr;gap:10px}nav a{padding:16px}nav p{margin-top:4px}h1{font-size:28px;margin-top:20px}section{margin:22px 0}main{padding:18px 0}}
 </style>
 <main>
 <header><b>SNH48 GROUP</b><a id="online" href="https://andyzn779.github.io/sn48-vote-dashboard/" target="_blank" rel="noopener">GitHub 在线版 ↗</a></header>
 <h1>总选数据导航</h1>
+<form role="search" action="explore.html"><input name="q" type="search" aria-label="全站搜索" placeholder="搜索成员、粉丝、歌曲、队伍或页面" required><button>搜索</button></form>
 <p>2024 至 2026 年 · 每票折合 35 元，蓝色实心为明票，橙色虚线斜纹为暗票。</p>
 <section>
 <h2><small>01</small>全团总选</h2>
 <nav>
-<a href="dashboard.html?v=senders999"><strong>总选仪表盘</strong><p>官方前 48 名、明暗票金额与队伍排行</p></a>
+<a href="dashboard.html?v=explore"><strong>总选仪表盘</strong><p>官方前 48 名、明暗票金额与队伍排行</p></a>
 <a href="indicators.html?v=rank26"><strong>量化指标</strong><p>基尼系数、头部集中度与成员竞争差距</p></a>
 <a href="comparison.html?v=rank26"><strong>三年总选对比</strong><p>2024 至 2026 年的票数变化与排名门槛</p></a>
-<a href="kings.html?v=statusStyle"><strong>全团单推王</strong><p>三年连任、隔年回归与跨成员单推王</p></a>
+<a href="kings.html?v=explore"><strong>全团单推王</strong><p>三年连任、隔年回归与跨成员单推王</p></a>
+<a href="explore.html#profile"><strong>成员档案</strong><p>历年成绩、单推王与参选状态</p></a>
+<a href="explore.html#pk"><strong>成员 PK</strong><p>2 至 5 人三年对比</p></a>
+<a href="explore.html#movement"><strong>明暗票排名变化</strong><p>明票名次与最终名次</p></a>
+<a href="explore.html#sim"><strong>总选模拟器</strong><p>增减票数、重排名次与圈线</p></a>
+<a href="explore.html#change"><strong>单推王变更</strong><p>连任与更换后的成绩变化</p></a>
+<a href="explore.html#fans"><strong>大粉依赖度</strong><p>榜一、前三与前十的明票占比</p></a>
+<a href="explore.html#gifts"><strong>999 礼物专题</strong><p>成员榜、粉丝榜、时间分布与冲刺</p></a>
 </nav>
 </section>
 <section>
@@ -66,7 +77,7 @@ details a{display:block;margin-top:10px}
 <script>
 if(location.protocol!=='file:'){
   const link=document.getElementById('online');
-  link.href='dashboard.html?v=senders999';
+  link.href='dashboard.html?v=explore';
   link.removeAttribute('target');
   link.textContent='进入仪表盘 ↗';
 }

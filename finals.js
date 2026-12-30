@@ -193,7 +193,7 @@ const zqSupport = (() => {
   const get = id => root.getElementById(id);
   const bar = (light,final) => final==null?`<div class="bar" title="明票 ${fmt(light)}，暗票未知"><i style="width:100%"></i></div>`:`<div class="bar" title="明票 ${fmt(light)}，暗票 ${fmt(final-light)}"><i style="width:${100*light/final}%"></i><em></em></div>`;
   const table = rows => `<div class="scroll"><table><thead><tr><th>官方名次</th><th class="official">官方票</th><th class="light">明票</th><th class="dark">暗票</th><th>暗票占比</th><th>明票排名</th><th>队伍</th><th>单推王</th><th>作品</th></tr></thead><tbody>${rows.map(r=>`
-    <tr class="${r.name==='张倩'?'z':''}"><td>#${r.rank} ${r.name}</td><td class="official">${cell(r.final)}</td><td class="light">${cell(r.light)}</td><td class="dark">${cell(r.dark)}</td><td>${r.share==null?"未知":pct(r.share)}${bar(r.light,r.final)}</td><td>#${r.original}</td><td>${r.team}</td><td>${r.king?(r.king.alias?escapeName(r.king.alias)+`<small>${escapeName(r.king.id)}</small>`:escapeName(r.king.id)):"未收录"}</td><td>${escapeName(r.song)}</td></tr>`).join('')}</tbody></table></div>`;
+    <tr class="${r.name==='张倩'?'z':''}"><td>#${r.rank} <a style="color:inherit;text-decoration:underline" href="explore.html#profile?name=${encodeURIComponent(r.name)}">${escapeName(r.name)}</a></td><td class="official">${cell(r.final)}</td><td class="light">${cell(r.light)}</td><td class="dark">${cell(r.dark)}</td><td>${r.share==null?"未知":pct(r.share)}${bar(r.light,r.final)}</td><td>#${r.original}</td><td>${r.team}</td><td>${r.king?(r.king.alias?escapeName(r.king.alias)+`<small>${escapeName(r.king.id)}</small>`:escapeName(r.king.id)):"未收录"}</td><td>${escapeName(r.song)}</td></tr>`).join('')}</tbody></table></div>`;
   const zq = year => data[year].find(r=>r.name==='张倩');
   const search = root.querySelector('input');
   function allAmounts(){
@@ -207,7 +207,7 @@ const zqSupport = (() => {
     const official=scored.reduce((sum,r)=>sum+Math.round(r.result.total*10),0);
     get('allAmounts').innerHTML=`<p>${matched.length} 人 · 明票 ${fmt(sum(matched,'light'))} 票（${money(sum(matched,'light'))}）。${scored.length} 人已公布官方总票，合计 ${fmt(official)} 票（${money(official)}）。未收录终榜名次者按明票排名列后。</p>
       <div class="scroll"><table><thead><tr><th>终榜 / 成员</th><th>官方总票</th><th>明票</th><th>暗票</th><th>明票名次</th><th>团体</th></tr></thead><tbody>${matched.map(r=>
-      `<tr class="${r.name==='张倩'?'z':''}"><td>${r.result?'#'+r.result.rank:'未收录'} ${escapeName(r.name)}</td><td class="official">${r.result?.total!=null?cell(Math.round(r.result.total*10)):'未公布'}</td><td class="light">${cell(r.light)}</td><td class="dark">${r.result?.dark!=null?cell(Math.round(r.result.dark*10)):'未知'}</td><td>#${r.rank}</td><td>${escapeName(r.group)}</td></tr>`).join('')}</tbody></table></div>`;
+      `<tr class="${r.name==='张倩'?'z':''}"><td>${r.result?'#'+r.result.rank:'未收录'} <a style="color:inherit;text-decoration:underline" href="explore.html#profile?name=${encodeURIComponent(r.name)}">${escapeName(r.name)}</a></td><td class="official">${r.result?.total!=null?cell(Math.round(r.result.total*10)):'未公布'}</td><td class="light">${cell(r.light)}</td><td class="dark">${r.result?.dark!=null?cell(Math.round(r.result.dark*10)):'未知'}</td><td>#${r.rank}</td><td>${escapeName(r.group)}</td></tr>`).join('')}</tbody></table></div>`;
   }
   get('allYear').onchange=get('allSearch').oninput=allAmounts;
   if(page==='zq_s2_analysis') get('scope').value='near';

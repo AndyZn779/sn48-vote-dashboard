@@ -1,0 +1,269 @@
+'use strict';
+const $=s=>document.querySelector(s);
+const page=$('#page');
+const views={profile:'成员档案',pk:'成员 PK',movement:'明暗票排名变化',sim:'总选模拟器',change:'单推王变更',fans:'大粉依赖度',gifts:'999 礼物专题'};
+const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const norm=s=>String(s??'').toLowerCase().replace(/\s/g,'');
+const fmt=v=>v==null?'—':v.toLocaleString('zh-CN',{maximumFractionDigits:1});
+const pct=(a,b)=>b?(100*a/b).toFixed(1)+'%':'—';
+const rank=n=>n?'#'+n:'—';
+const diff=n=>n==null?'—':'<span class="'+(n>0?'up':'down')+'">'+(n>0?'+':'')+fmt(n)+'</span>';
+const sum=a=>a.reduce((s,n)=>s+n,0);
+const link=(view,params,label)=>'<a href="#'+view+'?'+esc(new URLSearchParams(params))+'">'+esc(label)+'</a>';
+const person=n=>link('profile',{name:n},n);
+const metrics=items=>'<div class="metrics">'+items.map(([k,v])=>'<div>'+k+'<b>'+v+'</b></div>').join('')+'</div>';
+const cell=s=>'<span>'+esc(s||'—')+'</span>';
+function table(headers,rows,wrap=[]){
+  if(!rows.length)return '<p>没有匹配记录</p>';
+  return '<div class="scroll"><table><thead><tr>'+headers.split('|').map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+
+    rows.map(row=>'<tr>'+row.map((v,i)=>'<td'+(wrap.includes(i)?' class="wrap"':'')+'>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+}
+function options(arr,selected){
+  return arr.map(x=>{const [v,t]=Array.isArray(x)?x:[x,x];return '<option value="'+esc(v)+'"'+(String(selected)===String(v)?' selected':'')+'>'+esc(t)+'</option>'}).join('');
+}
+const select=(key,label,arr,v)=>'<label>'+label+'<select data-key="'+key+'">'+options(arr,v)+'</select></label>';
+const track=(v,max,dark=0)=>'<div class="track"><i style="width:'+100*v/(max||1)+'%"></i><i style="width:'+100*dark/(max||1)+'%"></i></div>';
+const bar=(label,v,max,dark=0)=>'<div class="line"><span>'+label+'</span>'+track(v,max,dark)+'<strong>'+fmt(v+dark)+'</strong></div>';
+const scores=new Map();
+for(const y of years){
+  const roster=new Map();
+  annualVotes[y].members.forEach(([name,light,team],i)=>{
+    if(!name)return;
+    const final=finalRanks[y].get(name);
+    const king=members.get(name)?.find(k=>k.year===y);
+    roster.set(name,{name,y,light,team:final?.team||king?.team||team,original:final?.original||i+1,rank:final?.rank,total:final?.total,dark:final?.dark,king});
+  });
+  scores.set(y,roster);
+}
+const names=[...new Set([...scores.values()].flatMap(m=>[...m.keys()]).concat([...members.keys()]))].sort((a,b)=>a.localeCompare(b,'zh-CN'));
+const all=y=>[...scores.get(y).values()];
+const record=(y,n)=>scores.get(y).get(n);
+const full=y=>all(y).filter(r=>r.total!=null).sort((a,b)=>a.rank-b.rank);
+const support=(y,n)=>y===2026?fanLeaders[n]:n==='张倩'?annualVotes[y].top:null;
+const kingText=k=>k?esc(k.alias||k.id)+(k.alias?'<small>'+esc(k.id)+'</small>':''):'—';
+let params,view,y,name;
+const val=(key,fallback)=>params.get(key)||fallback;
+const yearPicker=()=>select('year','年份',years,y);
+function update(changes){
+  for(const [k,v] of Object.entries(changes))params.set(k,v);
+  location.hash=view+'?'+params;
+}
+function panel(controls,html){
+  page.innerHTML='<h1>'+esc(views[view]||'全站搜索')+'</h1><div class="tools">'+controls+'</div>'+html;
+}
+function memberTable(list){
+  return table('成员|年份|队伍 / 状态|终榜|官方总票|明票排名|明票|暗票|单推王|作品',list.map(([n,t])=>{
+    const r=record(t,n),k=members.get(n)?.find(x=>x.year===t);
+    const state=statuses.get(n)?.get(t);
+    return [person(n),t,esc(state||r?.team||k?.team||'无记录'),rank(r?.rank),fmt(r?.total),rank(r?.original),fmt(r?.light),fmt(r?.dark),kingText(k),esc(k?.song||'—')];
+  }),[8,9]);
+}
+function profile(){
+  const rows=years.map(t=>record(t,name)).filter(Boolean);
+  const max=Math.max(...rows.map(r=>r.total??r.light));
+  const t=rows.at(-1)?.y||2026;
+  panel(select('name','成员',names,name)+link('pk',{names:[name,name==='张倩'?'杨冰怡':'张倩'].join(',')},'成员 PK')+
+    link('sim',{name,year:t,base:record(t,name)?.total==null?'light':'official'},'模拟加减票')+
+    link('gifts',{member:name,tab:'log'},'999 明细'),
+    '<h2>'+esc(name)+' · 三年成绩</h2>'+memberTable(years.map(t=>[name,t]))+
+    '<h2>得票变化</h2>'+rows.map(r=>bar(r.y+' 年',r.light,max,r.dark||0)).join('')+
+    '<p>蓝色为明票，橙色为暗票。官方总票未公布时仅展示明票，缺失项不计为零。</p>'+
+    rows.filter(r=>support(r.y,name)).map(r=>'<h2>'+r.y+' 年 · 明票贡献前十</h2>'+leaders(r)+link('fans',{year:r.y,name},'查看大粉依赖度')).join(''));
+}
+function pk(){
+  const picks=[...new Set(val('names','张倩,杨冰怡').split(',').filter(n=>names.includes(n)))].slice(0,5);
+  for(const n of ['张倩','杨冰怡'])if(picks.length<2&&!picks.includes(n))picks.push(n);
+  const controls=[...picks,...(picks.length<5?['']:[])].map((n,i)=>'<select aria-label="成员 '+(i+1)+'" data-pick="'+i+'">'+options([...(n&&picks.length<=2?[]:[['',n?'移除成员':'添加成员']]),...names.filter(s=>s===n||!picks.includes(s))],n)+'</select>').join('');
+  const metric=val('metric','total');
+  panel(controls+select('metric','指标',[['total','官方总票'],['light','明票'],['dark','暗票'],['rank','终榜排名']],metric),
+    years.slice().reverse().map(t=>{
+      const values=picks.map(n=>record(t,n)?.[metric]),max=Math.max(1,...values.filter(v=>v!=null));
+      return '<h2>'+t+' 年</h2>'+picks.map((n,i)=>values[i]==null?'<p>'+person(n)+' · '+esc(statuses.get(n)?.get(t)||'未公布')+'</p>':
+        metric==='rank'?'<div class="line">'+person(n)+track(67-values[i],66)+'<strong>'+rank(values[i])+'</strong></div>':bar(person(n),values[i],max)).join('')+
+        memberTable(picks.map(n=>[n,t]));
+    }).join(''));
+  page.querySelectorAll('[data-pick]').forEach(el=>el.onchange=()=>{picks[el.dataset.pick]=el.value;update({names:picks.filter(Boolean).join(',')})});
+}
+function movement(){
+  const list=all(y).filter(r=>r.rank).map(r=>({...r,delta:r.original-r.rank}));
+  const order=val('order','rise');
+  list.sort((a,b)=>order==='rise'?b.delta-a.delta:order==='fall'?a.delta-b.delta:a.rank-b.rank);
+  panel(yearPicker()+select('order','排序',[['rise','上升最多'],['fall','下降最多'],['rank','终榜顺序']],order),
+    metrics([['有终榜名次',list.length],['上升',list.filter(r=>r.delta>0).length],['下降',list.filter(r=>r.delta<0).length],['不变',list.filter(r=>!r.delta).length]])+
+    '<p>名次变化 = 明票排名 − 官方终榜排名。正数为上升，未公布总票的成员仍保留终榜名次。</p>'+
+    table('成员|明票排名|终榜|名次变化|明票|暗票|暗票占比|官方总票',list.map(r=>[person(r.name),rank(r.original),rank(r.rank),diff(r.delta),fmt(r.light),fmt(r.dark),pct(r.dark,r.total),fmt(r.total)])));
+}
+function change(){
+  const t=y===2024?2025:y,metric=val('metric','total'),mode=val('group','全部');
+  const list=[];
+  for(const r of all(t)){
+    const p=record(t-1,r.name);
+    if(!p?.king||!r.king)continue;
+    const group=same(r.king,t-1)?'连任':'更换';
+    const delta=p[metric]!=null&&r[metric]!=null?r[metric]-p[metric]:null;
+    list.push({p,r,group,delta});
+  }
+  const stats=['连任','更换'].map(g=>{
+    const d=list.filter(r=>r.group===g&&r.delta!=null).map(r=>r.delta);
+    return [g+' · 可比 '+d.length+' 人，平均变化',d.length?diff(sum(d)/d.length):'—'];
+  });
+  panel(select('year','区间',[[2025,'2024 → 2025'],[2026,'2025 → 2026']],t)+select('metric','票数',[['total','官方总票'],['light','明票']],metric)+select('group','单推王',['全部','连任','更换'],mode),
+    metrics(stats)+'<p>只比较相邻两年均有单推王记录的成员。已确认改名计连任，其余不同昵称按更换统计。平均值排除缺票数者，变化不代表因果关系。</p>'+
+    table('成员|判定|上年单推王|当年单推王|上年票数|当年票数|票数变化|终榜升降',list.filter(o=>mode==='全部'||mode===o.group).sort((a,b)=>(b.delta??-Infinity)-(a.delta??-Infinity)).map(({p,r,group,delta})=>
+      [person(r.name),group,kingText(p.king),kingText(r.king),fmt(p[metric]),fmt(r[metric]),diff(delta),diff(p.rank&&r.rank?p.rank-r.rank:null)]),[2,3]));
+}
+function leaders(r){
+  const data=support(r.y,r.name);
+  return data?table('明票榜|粉丝昵称|贡献票数|占成员明票',data.slice(0,10).map(([n,v],i)=>[i+1,esc(n),fmt(v),pct(v,r.light)]),[1]):'<p>该年度暂无可核对的个人贡献明细。</p>';
+}
+function removed(r,num){
+  return sum(support(r.y,r.name).slice(0,num).map(a=>Math.round(a[1]*10)))/10;
+}
+function fans(){
+  const count=Number(val('count',1));
+  const list=all(y).filter(r=>r.light>0&&support(y,r.name));
+  const n=list.some(r=>r.name===name)?name:list[0]?.name;
+  const detail=record(y,n);
+  const results=list.map(r=>{
+    const cut=removed(r,count);
+    const left=Math.max(0,Math.round((r.light-cut)*10)/10);
+    const after=1+all(y).filter(x=>x.name!==r.name&&x.light>left).length;
+    return {r,cut,left,after};
+  }).sort((a,b)=>b.cut/b.r.light-a.cut/a.r.light);
+  panel(yearPicker()+select('count','剔除',[[1,'榜一'],[3,'前三'],[10,'前十']],count)+select('name','明细',list.map(r=>r.name),n),
+    '<p>'+y+' 年有 '+list.length+' 位成员具备可核对的头部贡献明细。按明票榜账号计算，含应援会，不合并别名或暗票。每行只扣该成员的头部贡献，其余成员明票不变。</p>'+
+    (detail?'<h2>'+esc(n)+' · 头部贡献占比</h2>'+metrics([1,3,10].map(i=>['前 '+i+' 名 · '+fmt(removed(detail,i))+' 票',pct(removed(detail,i),detail.light)]))+
+    '<details><summary>查看前十明细</summary>'+leaders(detail)+'</details>':'')+
+    table('成员明细|原明票|扣减|依赖度|剩余明票|原名次|模拟名次|升降|模拟',results.map(({r,cut,left,after})=>[
+      link('fans',{year:y,count,name:r.name},r.name),fmt(r.light),fmt(cut),pct(cut,r.light)+track(cut,r.light),fmt(left),rank(r.original),rank(after),diff(r.original-after),link('sim',{year:y,name:r.name,base:'light',delta:-cut},'带入')])) );
+}
+function sim(){
+  const base=val('base','official');
+  const light=base==='light';
+  const rows=(light?all(y):full(y)).map((r,i)=>({...r,initial:i+1,score:Math.round((light?r.light:r.total)*10)}));
+  const selected=rows.find(r=>r.name===name)||rows[0];
+  const changes=new Map();
+  panel(yearPicker()+select('base','基准',[['official','官方总票 · 前 48'],['light','全榜明票']],base),
+    '<p>仅在所选范围内重排，其他票数不变。同票按原顺序，最低为 0 票。实际终榜不受影响。</p>'+
+    '<div class="tools"><label>成员<select id="target">'+options(rows.map(r=>r.name),selected.name)+'</select></label>'+
+    '<label>增减票数<input type="number" step="0.1" id="delta" value="0"></label><button id="apply" class="primary">应用调整</button><button id="reset">全部重置</button></div>'+
+    '<div class="tools" id="quick"></div><div id="result" aria-live="polite"></div>');
+  const target=$('#target'),input=$('#delta');
+  function render(){
+    const focus=rows.find(r=>r.name===target.value);
+    const ranked=rows.map(r=>({...r,scoreAfter:r.score+(changes.get(r.name)||0)})).sort((a,b)=>b.scoreAfter-a.scoreAfter);
+    const pos=ranked.findIndex(r=>r.name===focus.name),current=ranked[pos];
+    const cuts=[7,16,32,48];
+    const presets=[['加 5,000',50000],['减 5,000',-50000]];
+    if(focus.dark!=null&&!light)presets.push(['扣除本人暗票',-Math.round(focus.dark*10)]);
+    if(support(y,focus.name))for(const count of [1,3,10])presets.push(['扣明票前 '+count,-Math.round(removed(focus,count)*10)]);
+    if(y===2026&&focus.name==='张倩')presets.push(['扣除霞姬',light?-19999:-42361]);
+    $('#quick').innerHTML=presets.map(([title,v])=>'<button data-delta="'+v+'">'+title+'</button>').join('');
+    const crossed=ranked.filter((r,i)=>r.name!==focus.name&&(r.initial<focus.initial)!==(i<pos));
+    $('#result').innerHTML=metrics([[esc(focus.name)+' · 原排名',rank(focus.initial)],['模拟名次',rank(pos+1)+' '+diff(focus.initial-pos-1)],['模拟票数',fmt(current.scoreAfter/10)],['调整人数',changes.size]])+
+      (crossed.length?'<p>名次交叉：'+crossed.map(r=>person(r.name)).join('、')+'</p>':'')+
+      table('圈线|模拟门槛|变化|再加多少可超过',cuts.map(i=>[rank(i),fmt(ranked[i-1].scoreAfter/10),diff((ranked[i-1].scoreAfter-rows[i-1].score)/10),pos<i?'已入围':fmt((ranked[i-1].scoreAfter-current.scoreAfter+1)/10)]))+
+      '<h2>模拟排名</h2>'+table('成员|模拟排名|原排名|升降|原票数|票数调整|模拟票数',ranked.map((r,i)=>[
+        '<button data-target="'+esc(r.name)+'">'+esc(r.name)+'</button>',rank(i+1),rank(r.initial),diff(r.initial-i-1),fmt(r.score/10),diff((r.scoreAfter-r.score)/10),fmt(r.scoreAfter/10)]));
+    const tr=$('#result').lastElementChild.querySelectorAll('tbody tr')[pos];
+    tr.classList.add('focus');
+    const box=$('#result').lastElementChild;
+    box.scrollTop=tr.getBoundingClientRect().top-box.getBoundingClientRect().top-box.clientHeight/2;
+  }
+  function apply(v){
+    const r=rows.find(x=>x.name===target.value);
+    const d=Math.max(-r.score,v);
+    if(d)changes.set(r.name,d);else changes.delete(r.name);
+    input.value=d/10;
+    render();
+  }
+  target.onchange=()=>{input.value=(changes.get(target.value)||0)/10;render()};
+  $('#apply').onclick=()=>{if(input.reportValidity())apply(Math.round(input.valueAsNumber*10)||0)};
+  input.onkeydown=e=>{if(e.key==='Enter')$('#apply').click()};
+  $('#reset').onclick=()=>{changes.clear();apply(0)};
+  $('#quick').onclick=e=>{if(e.target.dataset.delta)apply(+e.target.dataset.delta)};
+  $('#result').onclick=e=>{if(e.target.dataset.target){target.value=e.target.dataset.target;target.onchange()}};
+  const initial=Number(params.get('delta'));
+  apply(Number.isFinite(initial)&&selected.name===name?Math.round(initial*10):0);
+}
+const log=giftLog.map(([member,sender,time,type])=>({member,sender,time,type,ms:Date.parse('2026-'+time.replace(' ','T')+'+08:00')}));
+function gifts(){
+  const type=val('type','999'),tab=val('tab','members'),windowM=Number(val('minutes',0));
+  const unit=val('unit','day'),member=val('member',''),sender=val('sender','');
+  const end=val('end','2026-08-08T18:00:16');
+  const stop=Date.parse(end+(end.length===16?':00':'')+'+08:00');
+  const list=log.filter(r=>r.type===type&&(!member||member===r.member)&&(!sender||sender===r.sender)&&r.ms<=stop);
+  const within=(r,m)=>r.ms>stop-m*60000;
+  const data=list.filter(r=>!windowM||within(r,windowM));
+  const choose=(k,l)=>select(k,l,[['','全部'],...[...new Set(log.filter(r=>r.type===type).map(r=>r[k]).concat(val(k,'')).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'zh-CN'))],val(k,''));
+  const tabs=[['members','成员榜'],['senders','粉丝榜'],['time','时间分布'],['sprint','截止前冲刺'],['log','逐笔明细']];
+  const go=(tab,opts,label)=>link('gifts',{...Object.fromEntries(params),tab,...opts},label);
+  const by=(rows,key)=>[...Map.groupBy(rows,key)].sort((a,b)=>b[1].length-a[1].length);
+  const controls=select('type','礼物',['999','9999'],type)+select('tab','视图',tabs,tab)+choose('member','成员')+choose('sender','粉丝')+
+    '<a href="#gifts">重置</a>';
+  let html='<div class="tools"><label>统计终点<input data-key="end" type="datetime-local" step="1" value="'+esc(end)+'"></label>'+
+    (tab==='sprint'?'':select('minutes','时段',[[0,'全部'],[1,'最后 1 分钟'],[5,'最后 5 分钟'],[30,'最后 30 分钟'],[60,'最后 1 小时']],windowM))+
+    (tab==='time'?select('unit','粒度',[['day','按日'],['hour','按小时'],['minute','按分钟']],unit):'')+'</div>';
+  const shown=tab==='sprint'?list.filter(r=>within(r,60)):data;
+  html+=metrics([['礼物记录',shown.length],['成员',new Set(shown.map(r=>r.member)).size],['粉丝昵称',new Set(shown.map(r=>r.sender)).size]])+
+    '<p>2026 年接口存档 · 北京时间，默认终点为最后一笔记录，并非核定截止时刻。按笔数统计，同昵称汇总，999 与 9999 分开。'+
+    (shown.length?'当前记录：'+shown.at(-1).time+' 至 '+shown[0].time:'')+'</p>';
+  if(tab==='sprint'){
+    const slots=[1,5,30,60];
+    const counts=rows=>slots.map(m=>rows.filter(r=>within(r,m)).length);
+    html+='<h2>截至终点的累计笔数</h2>'+table('成员|1 分钟|5 分钟|30 分钟|1 小时',[
+      ['全部',...counts(shown)],...by(shown,r=>r.member).map(([n,rows])=>[go('log',{member:n,minutes:60},n),...counts(rows)])]);
+  }else if(tab==='time'){
+    const buckets=[...Map.groupBy(data,r=>r.time.slice(0,{day:5,hour:8,minute:11}[unit]||5))];
+    const max=Math.max(...buckets.map(x=>x[1].length));
+    html+=table('时间|次数|成员数|粉丝昵称数',buckets.map(([t,rows])=>[t+(unit==='hour'?' 时':''),rows.length+track(rows.length,max),new Set(rows.map(r=>r.member)).size,new Set(rows.map(r=>r.sender)).size]));
+  }else if(tab==='log'){
+    html+=table('成员|粉丝昵称|投出时间|礼物',data.map(r=>[membersLink(r.member),go('senders',{sender:r.sender},r.sender),r.time,r.type]),[1]);
+  }else{
+    const m=tab==='members',key=m?'member':'sender',other=m?'sender':'member';
+    const groups=by(data,r=>r[key]);
+    html+=table('排名|'+(m?'成员':'粉丝昵称')+'|次数|占比|'+(m?'粉丝昵称数':'成员数')+'|最近一笔|明细',
+      groups.map(([n,rows],i)=>[i+1,go(m?'senders':'members',{[key]:n},n),rows.length+track(rows.length,groups[0][1].length),pct(rows.length,data.length),new Set(rows.map(r=>r[other])).size,rows[0].time,go('log',{[key]:n},'逐笔')]),[1]);
+  }
+  panel(controls,html);
+}
+const membersLink=n=>names.includes(n)?person(n):esc(n);
+function search(){
+  const q=norm(val('q',''));
+  $('form input').value=val('q','');
+  const hit=s=>norm(s).includes(q);
+  const found=names.filter(n=>hit(n)||years.some(t=>hit(record(t,n)?.team)||hit(statuses.get(n)?.get(t))));
+  const works=kings.filter(k=>[k.name,k.id,k.alias,k.song,k.team,crossByRecord.get(k)?.codes,crossByRecord.get(k)?.name].some(hit));
+  const giftsFound=[...Map.groupBy(log.filter(r=>hit(r.sender)||hit(r.member)),r=>r.type+'|'+r.sender).values()];
+  const fansFound=[];
+  for(const t of years)for(const r of all(t)){
+    const entries=support(t,r.name)||[];
+    entries.forEach(([n,v],i)=>{if(hit(n))fansFound.push([link('fans',{year:t,name:r.name},n),t,person(r.name),i+1,fmt(v)])});
+  }
+  const pages={dashboard:'总选仪表盘',comparison:'三年总选对比',indicators:'量化指标',kings:'全团单推王',zq_3year:'张倩三年对比',zq_retention:'张倩粉丝留存分析',zq_s2_analysis:'张倩 × Team SII',zq_report:'张倩历年总选分析报告'};
+  const hits=[...Object.entries(views).filter(([,s])=>hit(s)).map(([v,s])=>link(v,{},s)),...Object.entries(pages).filter(([,s])=>hit(s)).map(([v,s])=>'<a href="'+v+'.html">'+s+'</a>')];
+  panel('',(hits.length?'<div class="tools">'+hits.join('')+'</div>':'')+
+    '<h2>成员 · '+found.length+'</h2><div class="tools">'+found.map(person).join('')+'</div>'+
+    '<h2>单推王与作品 · '+works.length+'</h2>'+table('成员|年份|单推王|作品|队伍',works.map(k=>[person(k.name),k.year,kingText(k),esc(k.song),esc(k.team)]),[2,3])+
+    '<h2>明票头部贡献 · '+fansFound.length+'</h2>'+table('昵称|年份|成员|明票榜|票数',fansFound,[0])+
+    '<h2>礼物 · '+giftsFound.length+'</h2>'+table('礼物|粉丝昵称|笔数|成员',giftsFound.map(a=>[a[0].type,link('gifts',{sender:a[0].sender,type:a[0].type,tab:'log'},a[0].sender),a.length,[...new Set(a.map(r=>r.member))].map(membersLink).join('、')]),[1,3]));
+}
+const renderers={profile,pk,movement,sim,change,fans,gifts,search};
+function draw(){
+  const [route,query]=location.hash.slice(1).split('?');
+  params=new URLSearchParams(route?query:location.search);
+  view=Object.hasOwn(renderers,route)?route:params.get('q')?'search':'profile';
+  name=names.includes(params.get('name'))?params.get('name'):'张倩';
+  y=years.includes(+params.get('year'))?+params.get('year'):2026;
+  $('#views').innerHTML=Object.entries(views).map(([v,label])=>'<a href="#'+v+'" '+(view===v?'aria-current="page"':'')+'>'+label+'</a>').join('');
+  document.title=(views[view]||'搜索')+' · SNH48 总选';
+  renderers[view]();
+}
+page.addEventListener('change',e=>{
+  const key=e.target.dataset.key;
+  if(!key)return;
+  if(key==='type'||key==='year'||key==='base')for(const k of ['member','sender','delta'])params.delete(k);
+  update({[key]:e.target.value});
+});
+window.addEventListener('hashchange',draw);
+draw();
