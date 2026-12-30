@@ -9,10 +9,10 @@
 <link rel="stylesheet" href="home-nav.css">
 <nav class="home-nav"><a href="index.html?v=club25">← 返回首页</a></nav>
 <div class="hdr"><h1>张倩 × Team SII</h1><p id="source">正在读取 xox48.top 榜单…</p></div>
-<script src="finals-data.js?v=rank66"></script><script src="annual.js"></script><script src="kings-data.js"></script><script src="finals.js?v=xia26" data-page="zq_s2_analysis"></script>
+<script src="finals-data.js?v=rank26"></script><script src="annual.js"></script><script src="kings-data.js?v=rank26"></script><script src="finals.js?v=rank26" data-page="zq_s2_analysis"></script>
 
 <div class="c" id="app"><div class="lo" id="loading">加载中...</div></div>
-<div class="ft">数据来源: xox48.top | 粉丝数据来自专属API</div>
+<div class="ft">数据来源: 官方终榜及 xox48.top | 粉丝数据来自专属API</div>
 <script>
 (async function(){
 var el=document.getElementById("loading"),API="https://xox48.top";
@@ -29,44 +29,30 @@ var giftData=fd.data.gift||[];
 var H=[],ctx=document.getElementById("app");
 
 H.push('<div class="sum">');
-H.push('<div class="sc"><div class="n pk">#'+(zqIdx+1)+'</div><div class="l">排名</div></div>');
-H.push('<div class="sc"><div class="n gr">'+zqVote.toLocaleString()+'</div><div class="l">得票</div></div>');
+H.push('<div class="sc"><div class="n pk">#'+finalRanks[2026].get('张倩').rank+'</div><div class="l">官方排名</div></div>');
+H.push('<div class="sc"><div class="n gr">'+finalRanks[2026].get('张倩').total.toLocaleString()+'</div><div class="l">官方总票</div></div>');
 H.push('<div class="sc"><div class="n bl">'+zq.gname+'/'+zq.tname+'</div><div class="l">队伍</div></div>');
 H.push('<div class="sc"><div class="n or">'+totalFans+'人</div><div class="l">粉丝总数</div></div>');
 H.push('<div class="sc"><div class="n">'+giftData.length+'种</div><div class="l">礼物类型</div></div>');
 H.push('</div>');
 
-// Competition
-H.push('<div class="s"><div class="st">竞争分析</div><div class="g">');
-var near=[];
-for(var i=Math.max(0,zqIdx-5);i<Math.min(members.length,zqIdx+6);i++){
-  near.push({rank:i+1,name:members[i].nickname,vote:parseFloat(members[i].vote),isTarget:i===zqIdx});
+// Fan ratios below still use the original light-vote denominator.
+const ranked=[...finalRanks[2026].values()];
+const target=finalRanks[2026].get('张倩');
+const near=ranked.filter(r=>Math.abs(r.rank-target.rank)<=5);
+const number=n=>n.toLocaleString('zh-CN',{minimumFractionDigits:1,maximumFractionDigits:1});
+const difference=r=>number(Math.abs(r.total-target.total));
+H.push('<div class="s"><div class="st">2026 终榜竞争</div><div class="g">');
+H.push('<div class="cd full"><h3>张倩前后 5 名 · 官方总票</h3><div id="zq1" class="ch"></div></div>');
+for(const [title,list] of [['相邻名次',near.filter(r=>Math.abs(r.rank-target.rank)===1)],['入围门槛',ranked.filter(r=>[32,48].includes(r.rank))]]){
+  H.push('<div class="cd"><h3>'+title+'</h3><table><tr><th>终榜</th><th>总票</th><th>张倩票差</th></tr>');
+  for(const r of list) H.push('<tr><td>#'+r.rank+' '+r.name+'</td><td>'+number(r.total)+'</td><td class="nm">'+(r.rank<target.rank?'落后 ':'领先 ')+difference(r)+'</td></tr>');
+  H.push('</table></div>');
 }
-H.push('<div class="cd full"><h3>张倩周边竞争</h3><div id="zq1" class="ch"></div></div>');
-
-var gb=near.find(function(n){return n.rank===zqIdx+2});gb=gb?Math.abs(gb.vote-zqVote):999;
-var rl=gb<50?"极高":gb<100?"高":gb<500?"中":gb<1000?"低":"极低";
-var rc=gb<50?"#ee5a6f":gb<100?"#f2994a":gb<500?"#f2c94c":"#38ef7d";
-H.push('<div class="cd"><h3>明票差距风险</h3><div style="text-align:center;padding:10px 0"><div style="font-size:32px;font-weight:700;color:'+rc+'">'+rl+'</div></div>');
-var gapA=near.find(function(n){return n.rank===zqIdx});
-var gapB=near.find(function(n){return n.rank===zqIdx+2});
-if(gapA)H.push('与前一(<b>'+gapA.name+'</b>)差 <span class="zq-badge">'+Math.abs(gapA.vote-zqVote).toFixed(0)+'票</span><br>');
-if(gapB)H.push('与后一(<b>'+gapB.name+'</b>)差 <span class="zq-badge">'+Math.abs(gapB.vote-zqVote).toFixed(0)+'票</span><br>');
-H.push('UG圈线(#32): <span class="zq-badge">'+(parseFloat(members[31].vote)-zqVote).toFixed(0)+'票差</span><br>');
-H.push('NG圈线(#48): <span class="zq-badge">'+(zqVote-parseFloat(members[47].vote)).toFixed(0)+'票差</span></div>');
-
-// Threats
-H.push('<div class="cd"><h3>明票差距分级（非预测）</h3><table><tr><th>明票榜成员</th><th>差距</th><th>等级</th></tr>');
-for(var i=zqIdx+1;i<Math.min(members.length,zqIdx+6);i++){
-  var mt=members[i],gt=zqVote-parseFloat(mt.vote);
-  var pn=gt<10?"极高":gt<100?"高":gt<500?"中":"低";
-  var pc=gt<10?"#ee5a6f":gt<100?"#f2994a":gt<500?"#f2c94c":"#38ef7d";
-  H.push('<tr><td>#'+(i+1)+' '+mt.nickname+'</td><td class="nm">'+gt.toFixed(0)+'</td><td><span class="risk-box" style="background:'+pc+'33;color:'+pc+'">'+pn+'</span></td></tr>');
-}
-H.push('</table></div></div></div>');
+H.push('</div></div>');
 
 // FANS SECTION
-H.push('<div class="s"><div class="st">粉丝分析 (全部'+totalFans+'人, 总计'+fanTotal.toFixed(0)+'票)</div><div class="g">');
+H.push('<div class="s"><div class="st">明票粉丝分析 (全部'+totalFans+'人, 总计'+fanTotal.toFixed(0)+'票)</div><div class="g">');
 
 // Top 20 table
 var top20Total=allFans.slice(0,20).reduce(function(s,f){return s+parseFloat(f.vote)},0);
@@ -96,25 +82,51 @@ H.push('<div class="cd"><h3>礼物组成</h3><div id="zq3" class="ch-sm"></div><
 H.push('</div></div>');
 
 // S2 section
-var s2all=[];
-for(var i=0;i<members.length;i++){if(members[i].tname.toLowerCase()==="s2")s2all.push({rank:i+1,member:members[i],vote:parseFloat(members[i].vote)})}
-s2all.sort(function(a,b){return a.rank-b.rank});
-var s2Tot=s2all.reduce(function(s,m){return s+m.vote},0),s2Avg=s2Tot/s2all.length;
-
-H.push('<div class="s"><div class="st">Team SII (S2)</div><div class="sum">');
-H.push('<div class="sc"><div class="n">'+s2all.length+'人</div><div class="l">人数</div></div>');
-H.push('<div class="sc"><div class="n pk">'+(s2Tot/10000).toFixed(1)+'万</div><div class="l">总票</div></div>');
-H.push('<div class="sc"><div class="n gr">'+Math.round(s2Avg).toLocaleString()+'</div><div class="l">人均</div></div>');
-H.push('<div class="sc"><div class="n bl">'+s2all.filter(function(m){return m.rank<=48}).length+'人</div><div class="l">圈内</div></div>');
-H.push('<div class="sc"><div class="n or">'+s2all.filter(function(m){return m.rank<=16}).length+'人</div><div class="l">选拔组</div></div>');
-H.push('</div><div class="g"><div class="cd full"><h3>S2成员票数</h3><div id="zq4" class="ch"></div></div></div></div>');
+const s2all=members.filter(m=>m.tname.toLowerCase()==='s2').map(m=>
+  finalRanks[2026].get(m.nickname)??{name:m.nickname,light:Number(m.vote),total:null}
+).sort((a,b)=>(a.rank??Infinity)-(b.rank??Infinity)||b.light-a.light);
+const scored=s2all.filter(r=>r.total!=null);
+const sumVotes=(rows,key)=>rows.reduce((sum,r)=>sum+Math.round(r[key]*10),0)/10;
+H.push('<div class="s"><div class="st">2026 Team SII (S2)</div><div class="sum">');
+for(const [label,value,color] of [
+  ['参选成员',s2all.length+' 人',''],['已公布总票 · '+scored.length+' 人',number(sumVotes(scored,'total')),'pk'],
+  ['全队明票 · '+s2all.length+' 人',number(sumVotes(s2all,'light')),'gr'],
+  ['终榜前 48',s2all.filter(r=>r.rank<=48).length+' 人','bl'],
+  ['终榜前 16',s2all.filter(r=>r.rank<=16).length+' 人','or']
+]) H.push('<div class="sc"><div class="n '+color+'" style="font-size:19px">'+value+'</div><div class="l">'+label+'</div></div>');
+H.push('</div><div class="g"><div class="cd full"><h3>SII 成员票数 · 按全团终榜排序</h3><div id="zq4" class="ch"></div></div></div></div>');
 
 ctx.innerHTML=H.join("");
 
 // CHARTS
 // 1. Competition
-var c1=echarts.init(document.getElementById("zq1"));
-c1.setOption({tooltip:{trigger:"axis",axisPointer:{type:"shadow"}},grid:{left:10,right:50,top:20,bottom:30,containLabel:true},xAxis:{type:"value",axisLabel:{fontSize:11,color:"#8899bb",formatter:function(v){return v>=10000?(v/10000).toFixed(1)+"万":v}}},yAxis:{type:"category",data:[].concat(near).reverse().map(function(n){return(n.isTarget?"⭐ ":"")+n.name}),axisLabel:{interval:0,fontSize:12,fontWeight:"bold"}},series:[{type:"bar",data:[].concat(near).reverse().map(function(n){return{value:n.vote,itemStyle:{color:n.isTarget?"#f093fb":"#667eea",borderRadius:[0,6,6,0]}}}),barMaxWidth:28}]});
+function memberBars(id,rows){
+  const node=document.getElementById(id);
+  node.style.height=(rows.length*34+85)+'px';
+  const chart=echarts.init(node);
+  const endLabel={show:true,color:'#e1e9ff',fontSize:11,position:'right',formatter:p=>{
+    const r=rows[p.dataIndex];
+    return number(r.total??r.light)+(r.total==null?' 明':'');
+  }};
+  chart.setOption({
+    legend:{textStyle:{color:'#cbd6ed'},itemWidth:13,itemHeight:10,itemGap:12},
+    tooltip:{trigger:'axis',confine:true,formatter:params=>{
+      const r=rows[params[0].dataIndex];
+      return (r.rank?'#'+r.rank+' ':'')+r.name+'<br>官方总票：'+(r.total==null?'未公布':number(r.total))+
+        '<br>明票：'+number(r.light)+'<br>暗票：'+(r.dark==null?'未知':number(r.dark));
+    }},
+    grid:{left:5,right:78,top:40,bottom:10,containLabel:true},
+    xAxis:{type:'value',splitLine:{lineStyle:{color:'#30384f'}},axisLabel:{color:'#acb9d6',hideOverlap:true,formatter:v=>v>=10000?v/10000+'万':v}},
+    yAxis:{type:'category',inverse:true,data:rows.map(r=>(r.rank?'#'+r.rank+' ':'')+r.name),
+      axisLabel:{interval:0,fontSize:11,color:v=>v.includes('张倩')?'#f093fb':'#d3ddf4'}},
+    series:[['明票','#6889eb'],['暗票','#ffa859'],['仅明票','#8290a7']].map(([name,color],i)=>({
+      type:'bar',name,stack:'votes',barMaxWidth:19,itemStyle:{color},
+      data:rows.map(r=>r.total==null?(i===2?r.light:null):[r.light,r.dark,null][i]),
+      label:i?endLabel:{show:false}
+    }))
+  });
+}
+memberBars('zq1',near);
 
 // 2. Fan distribution
 var top20=allFans.slice(0,20);
@@ -127,8 +139,7 @@ var c3=echarts.init(document.getElementById("zq3"));
 c3.setOption({tooltip:{trigger:"item",formatter:"{b}: {c}票 ({d}%)"},series:[{type:"pie",radius:["35%","60%"],center:["50%","50%"],data:gd,label:{fontSize:11,formatter:"{b}\n{d}%"},itemStyle:{borderRadius:4,borderColor:"#0a0e1a",borderWidth:2}}]});
 
 // 4. S2 members
-var c4=echarts.init(document.getElementById("zq4"));
-c4.setOption({tooltip:{trigger:"axis",axisPointer:{type:"shadow"}},grid:{left:10,right:40,top:20,bottom:30,containLabel:true},xAxis:{type:"value",axisLabel:{fontSize:10,color:"#8899bb",formatter:function(v){return v>=10000?(v/10000).toFixed(0)+"万":v}}},yAxis:{type:"category",data:[].concat(s2all).reverse().map(function(m){return m.member.nickname}),axisLabel:{interval:0,fontSize:10,color:"#b0b8d0"}},series:[{type:"bar",data:[].concat(s2all).reverse().map(function(m){return{value:m.vote,itemStyle:{color:m.member.nickname==="张倩"?"#f093fb":"#667eea",borderRadius:[0,6,6,0]}}}),barMaxWidth:18}]});
+memberBars('zq4',s2all);
 
 el.textContent="";
 }catch(e){chartError(e)}

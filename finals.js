@@ -183,13 +183,13 @@ const zqSupport = (() => {
       <select id="scope" aria-label="成员范围"><option value="all">全部成员</option><option value="near">张倩前后 5 名内</option><option value="team">Team SII</option></select>
       <select id="order" aria-label="排序"><option value="rank">官方名次</option><option value="dark">暗票从高到低</option><option value="share">暗票占比从高到低</option><option value="light">明票从高到低</option></select></div>
       <div id="list"></div></details>
-      <details><summary>全榜明票金额 · 含未入前 48 名成员</summary>
+      <details><summary>全榜明票金额与官方总票 · 按终榜排序</summary>
       <div class="tools"><select id="allYear" aria-label="全榜年份"><option>2026</option><option>2025</option><option>2024</option></select>
       <input id="allSearch" type="search" placeholder="成员或团体" aria-label="全榜搜索"></div>
       <div id="allAmounts"></div></details>
       <details><summary>其他官方名单 · 不重复计票</summary><div id="extra"></div></details>
     </section>
-    <div class="divider">${archive?'2024 至 2026 年 XOX48 明票对比 · 官方数据单独标注':'下方为 XOX48 明票榜及衍生指标 · 不含暗票，非官方排名'}</div>`;
+    <div class="divider">${archive?'2024 至 2026 年 · 终榜与明票对比':'2026 年 · 成员名次及总票以官方终榜为准，明票来自 XOX48'}</div>`;
   const get = id => root.getElementById(id);
   const bar = (light,final) => final==null?`<div class="bar" title="明票 ${fmt(light)}，暗票未知"><i style="width:100%"></i></div>`:`<div class="bar" title="明票 ${fmt(light)}，暗票 ${fmt(final-light)}"><i style="width:${100*light/final}%"></i><em></em></div>`;
   const table = rows => `<div class="scroll"><table><thead><tr><th>官方名次</th><th class="official">官方票</th><th class="light">明票</th><th class="dark">暗票</th><th>暗票占比</th><th>明票排名</th><th>队伍</th><th>单推王</th><th>作品</th></tr></thead><tbody>${rows.map(r=>`
@@ -201,11 +201,13 @@ const zqSupport = (() => {
     const query=get('allSearch').value.trim().toUpperCase();
     const matched=annualVotes[y].members.map(([name,vote,group],i)=>({
       name,group,rank:i+1,light:Math.round(vote*10),
-      result:data[y]?.find(r=>r.name===name)
-    })).filter(r=>(r.name+r.group).toUpperCase().includes(query));
-    get('allAmounts').innerHTML=`<p>${matched.length} 人 · 明票 ${fmt(sum(matched,'light'))} 票，折合 ${money(sum(matched,'light'))}。未提供官方计分时，暗票金额未知。</p>
-      <div class="scroll"><table><thead><tr><th>明票名次</th><th>明票</th><th>明票折合</th><th>暗票折合</th><th>团体</th></tr></thead><tbody>${matched.map(r=>
-      `<tr class="${r.name==='张倩'?'z':''}"><td>#${r.rank} ${escapeName(r.name)}</td><td>${fmt(r.light)}</td><td class="light">${money(r.light)}</td><td class="dark">${r.result?.dark!=null?money(r.result.dark):'未知'}</td><td>${escapeName(r.group)}</td></tr>`).join('')}</tbody></table></div>`;
+      result:finalRanks[y].get(name)
+    })).filter(r=>(r.name+r.group).toUpperCase().includes(query)).sort((a,b)=>(a.result?.rank??Infinity)-(b.result?.rank??Infinity)||a.rank-b.rank);
+    const scored=matched.filter(r=>r.result?.total!=null);
+    const official=scored.reduce((sum,r)=>sum+Math.round(r.result.total*10),0);
+    get('allAmounts').innerHTML=`<p>${matched.length} 人 · 明票 ${fmt(sum(matched,'light'))} 票（${money(sum(matched,'light'))}）。${scored.length} 人已公布官方总票，合计 ${fmt(official)} 票（${money(official)}）。未收录终榜名次者按明票排名列后。</p>
+      <div class="scroll"><table><thead><tr><th>终榜 / 成员</th><th>官方总票</th><th>明票</th><th>暗票</th><th>明票名次</th><th>团体</th></tr></thead><tbody>${matched.map(r=>
+      `<tr class="${r.name==='张倩'?'z':''}"><td>${r.result?'#'+r.result.rank:'未收录'} ${escapeName(r.name)}</td><td class="official">${r.result?.total!=null?cell(Math.round(r.result.total*10)):'未公布'}</td><td class="light">${cell(r.light)}</td><td class="dark">${r.result?.dark!=null?cell(Math.round(r.result.dark*10)):'未知'}</td><td>#${r.rank}</td><td>${escapeName(r.group)}</td></tr>`).join('')}</tbody></table></div>`;
   }
   get('allYear').onchange=get('allSearch').oninput=allAmounts;
   if(page==='zq_s2_analysis') get('scope').value='near';
@@ -255,7 +257,7 @@ const zqSupport = (() => {
     const rookie=year==='2025'?'谢珊珊 王佳琪 阙佳慧 朱玥彤 郝茹馨 郭依晨 罗婕桢 包楹 钟亚男 张雷雷 朱丽娜 龚晨美 卓思佳 康楚翊 鲍雨欣 杨秋野':'沈馨 蒋欣洳 李继醇 曾昕妍 刘思雨 王天娇 葛俊言 张宸 刘诗彤 李婷 黄孟浠 柳雨呈 徐佳琳 曾雪婷 钟郭菲杨 陈嘉仪';
     const names=(s,start)=>s.split(' ').map((n,i)=>'#'+(start+i)+' '+n).join('　');
     get('extra').innerHTML=year==='2024'?`<p>潜力新人 TOP16 · 仅名次</p>${rookies24.map(([n,t,w],i)=>`<p><b>#${i+1} ${n}</b> · ${t} · 《${w}》</p>`).join('')}<p>总榜第 49 至 66 名（未公布计分）<br>${names(data[year].slice(48).map(r=>r.name).join(' '),49)}</p>`:'<p>年度潜力新人（仅名次）<br>'+names(rookie,1)+'</p>'+
-      (year==='2025'?'<p>第 49 至 66 名（海报未列票数，暗票未知）<br>'+names('温若其 陈珊玲 杨可璐 吕思琪 杨心渝 王佳琪 马昕玥 吴睿莎 王嘉瑜 阙佳慧 梁怀方 张羽多 朱玥彤 郝茹馨 张梦慧 郭依晨 许雅兰 唐程成',49)+'</p>':'');
+      (year==='2025'?'<p>第 49 至 66 名（海报未列票数，暗票未知）<br>'+names(unscored25.join(' '),49)+'</p>':'');
     list();
   }
   get('year').onchange=draw;

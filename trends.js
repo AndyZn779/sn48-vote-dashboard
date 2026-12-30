@@ -28,31 +28,33 @@
     });
   }
   function group(){
-    const votes=members.map(a=>a.map(m=>m[1]));
+    const finalists=years.map(y=>[...finalRanks[y].values()].filter(r=>r.total!=null));
+    const votes=finalists.map(a=>a.map(r=>r.total));
     const totals=votes.map(total);
     const top=[1,7,16,32,48];
     const share=votes.map((a,i)=>top.map(k=>round(total(a.slice(0,k))/totals[i]*100)));
-    const groups=[...new Set(members.flat().map(m=>m[2]))];
+    const groups=[...new Set(finalists.flat().map(r=>r.team.split("/")[0]))];
     const mult=(fn,type)=>years.map((y,j)=>series(y,fn(j),type));
-    plot(1,years,[series('明票',totals)]);
-    plot(2,years,[series('明票第一',votes.map(a=>a[0]))]);
+    plot(1,years,[series('前 48 名官方总票',totals)]);
+    plot(2,years,[series('冠军官方总票',votes.map(a=>a[0]))]);
     plot(3,years,[series('基尼系数',votes.map(v=>+gini(v).toFixed(4)),'line')],'',{scale:true,axisLabel:{color:ink}});
     plot(4,years,top.map((n,j)=>series('前'+n,share.map(a=>a[j]),'line')),'%');
     plot(5,top.slice(1).map(n=>'第'+n+'名'),mult(i=>top.slice(1).map(n=>votes[i][n-1])));
     const bins=[0,1000,5000,10000,20000,50000,100000,Infinity];
     plot(6,['<1千','1千起','5千起','1万起','2万起','5万起','10万起'],mult(i=>bins.slice(1).map((v,j)=>votes[i].filter(x=>x>=bins[j]&&x<v).length)),'人');
     echarts.init(byId(7)).setOption({color:colors,tooltip:{confine:true},legend:{data:years,textStyle:{color:ink}},radar:{radius:'58%',center:['50%','55%'],indicator:top.map(n=>({name:'前'+n+'名',max:100})),axisName:{color:ink}},series:[{type:'radar',data:share.map((value,i)=>({value,name:years[i]}))}]});
-    plot(8,groups,mult(i=>groups.map(g=>total(members[i].filter(m=>m[2]===g).map(m=>m[1])))));
-    plot(9,Array.from({length:50},(_,i)=>i+1),mult(i=>votes[i].slice(0,50),'line'));
-    const changes=members[2].map(([n],i)=>[n,members[0].findIndex(m=>m[0]===n),i])
-      .filter(([n,r])=>r>=0&&members[1].some(m=>m[0]===n))
+    plot(8,groups,mult(i=>groups.map(g=>total(finalists[i].filter(r=>r.team.startsWith(g+'/')).map(r=>r.total)))));
+    plot(9,Array.from({length:48},(_,i)=>i+1),mult(i=>votes[i],'line'));
+    const changes=finalists[2].filter(r=>years.every(y=>finalRanks[y].has(r.name)))
+      .map(r=>[r.name,finalRanks[2024].get(r.name).rank,r.rank])
       .sort((a,b)=>Math.abs(b[1]-b[2])-Math.abs(a[1]-a[2])).slice(0,12).reverse();
     byId(10).style.height='420px';
     plot(10,changes.map(m=>m[0]),[series('2024 至 2026 提升',changes.map(m=>m[1]-m[2]))],'位',{},true);
   }
   function comparisons(light){
     // Keep the original account ranking, including secondary accounts.
-    const gaps=members.map((list,i)=>round(light[i]-list[47][1]));
+    const thresholds=years.map(y=>electionFinals[y][47][4]/10);
+    const gaps=years.map((y,i)=>{const z=finalRanks[y].get('张倩');return z.total==null?null:round(z.total-thresholds[i]);});
     const scale=Math.max(1,...gaps.map(Math.abs));
     const outside=annual.map((a,i)=>round(light[i]-total(a.top.map(f=>f[1]))));
     const half=annual.map((a,i)=>{
@@ -66,9 +68,10 @@
     }
     years.forEach((y,i)=>{
       const gap=gaps[i],width=50*Math.abs(gap)/scale;
-      row(11,y,(gap<0?'落后 ':gap>0?'领先 ':'持平 ')+fmt(Math.abs(gap))+' 票',money(Math.abs(gap)),
+      if(gap==null) row(11,y,'总票未公布','票差未知','','第 48 名：'+fmt(thresholds[i])+' 票');
+      else row(11,y,(gap<0?'落后 ':gap>0?'领先 ':'持平 ')+fmt(Math.abs(gap))+' 票',money(Math.abs(gap)),
         `<i style="left:${gap<0?50-width:50}%;width:${width}%;background:${gap<0?'#fa8792':'#42cbb4'}"></i>`,
-        '第 48 名：'+fmt(members[i][47][1])+' 票');
+        '第 48 名：'+fmt(thresholds[i])+' 票');
       row(12,y,fmt(outside[i])+' 票',money(outside[i]),
         `<i style="width:${100*outside[i]/Math.max(...outside)}%;background:#56aff0"></i>`,
         '占当年明票 '+(100*outside[i]/light[i]).toFixed(2)+'%');

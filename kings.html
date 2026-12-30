@@ -46,8 +46,8 @@ tbody th{background:#20364b;color:white}td:before{content:attr(data-year);float:
 <output aria-live="polite"></output>
 <table><thead></thead><tbody></tbody></table>
 </main>
-<script src="finals-data.js"></script>
-<script src="kings-data.js"></script>
+<script src="finals-data.js?v=rank26"></script>
+<script src="kings-data.js?v=rank26"></script>
 <script>
 const $=s=>document.querySelector(s);
 const years=[2024,2025,2026];
@@ -84,7 +84,8 @@ function draw(){
     const prev=r&&same(r,y-1);
     return '<td data-year="'+y+'">'+(!r?'<small>未收录</small>':
       '<b>'+(r.alias||r.id)+'</b>'+(r.alias?'<small>海报：'+r.id+'</small>':'')+
-      '<small>'+(r.rank?'#'+r.rank+' · ':'')+r.team+' · '+r.song+'</small>'+
+      (r.rank?'<small>终榜 #'+r.rank+' · 成员总票 '+(r.total==null?'未公布':r.total.toLocaleString('zh-CN',{minimumFractionDigits:1}))+'</small>':'')+
+      '<small>'+r.team+' · '+r.song+'</small>'+
       (prev?'<em>'+(prev.id!==r.id?'已确认同一人 · '+(y-1)+' 年：'+prev.id:year.value?(y-1)+' 年同名：'+prev.id:'与上年同名')+'</em>':'')+
       (other.length?'<em>同年同名：'+other.map(x=>x.name).join('、')+'</em>':''))+'</td>';
   }).join('')+'</tr>').join('');

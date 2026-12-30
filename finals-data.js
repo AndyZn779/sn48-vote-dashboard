@@ -187,3 +187,14 @@ const rookies24 = [
   ["王珺","GNZ/N3","新目的地"],
   ["陈真允一","SNH/预备生","辛德瑞拉（Cinderella）"]
 ];
+
+// Published rank is independent of both the light-vote order and score availability.
+const unscored25='温若其 陈珊玲 杨可璐 吕思琪 杨心渝 王佳琪 马昕玥 吴睿莎 王嘉瑜 阙佳慧 梁怀方 张羽多 朱玥彤 郝茹馨 张梦慧 郭依晨 许雅兰 唐程成'.split(' ');
+const finalRanks=Object.fromEntries(Object.entries(electionFinals).map(([year,entries])=>{
+  const ranks=entries.map(([name,light,original,team,final],i)=>({
+    name,rank:i+1,team,original,light:light/10,total:final==null?null:final/10,
+    dark:final==null?null:(final-light)/10
+  }));
+  if(year==='2025')unscored25.forEach((name,i)=>ranks.push({name,rank:49+i,total:null}));
+  return [year,new Map(ranks.map(r=>[r.name,r]))];
+}));

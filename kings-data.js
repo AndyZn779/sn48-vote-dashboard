@@ -255,6 +255,6 @@ const kings = [
   [2026,"臧文萱","Rubbbbbbby","续集","SNH/预备生"],
   [2026,"曾雪婷","江沪","孤独与诗","SNH/预备生"],
 ].map(([year,name,id,song,team,alias])=>{
-  const rank=electionFinals[year].findIndex(row=>row[0]===name)+1;
-  return {year,name,id,song,team,alias,rank};
+  const result=finalRanks[year].get(name);
+  return {year,name,id,song,team,alias,rank:result?.rank??0,total:result?.total};
 });

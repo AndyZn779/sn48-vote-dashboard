@@ -21,13 +21,16 @@ table{width:100%;border-collapse:collapse;font-size:11px}th{color:#667eea;font-w
 <link rel="stylesheet" href="home-nav.css">
 <nav class="home-nav"><a href="index.html?v=club25">← 返回首页</a></nav>
 <div class="hdr"><h1>量化指数 Dashboard</h1><p id="source">正在读取 xox48.top 榜单…</p></div>
-<script src="finals-data.js?v=rank66"></script><script src="annual.js"></script><script src="kings-data.js"></script><script src="finals.js?v=xia26" data-page="indicators"></script>
+<script src="finals-data.js?v=rank26"></script><script src="annual.js"></script><script src="kings-data.js?v=rank26"></script><script src="finals.js?v=rank26" data-page="indicators"></script>
 
 <div class="c" id="app"><div class="lo" id="loading">加载中...</div></div>
-<div class="lo">数据来源: xox48.top</div>
+<div class="lo">成员指标仅计终榜前 48 名，粉丝与礼物数据来源: xox48.top</div>
 <script>(async function(){var el=document.getElementById("loading");
 try{
-var {members,fans,vote999}=await loadVotes("indicators");
+var {fans,vote999}=await loadVotes("indicators");
+var members=[...finalRanks[2026].values()].filter(r=>r.total!=null).map(r=>({
+  nickname:r.name,rank:r.rank,vote:r.total,gname:r.team.split('/')[0],tname:r.team.split('/')[1]
+}));
 var tot=members.reduce(function(s,m){return s+parseFloat(m.vote)},0);
 var votes=members.map(function(m){return parseFloat(m.vote)});
 var gv=[].concat(votes).sort(function(a,b){return a-b}),gn=gv.length,gs=gv.reduce(function(s,v){return s+v},0),gi=0;for(var i=0;i<gn;i++)gi+=(i+1)*gv[i];var gini=((2*gi-(gn+1)*gs)/(gn*gs)).toFixed(4);
@@ -44,10 +47,10 @@ var gaps=[];for(var i=0;i<members.length-1;i++){var g=parseFloat(members[i].vote
 var s7=votes.slice(0,7).reduce(function(s,v){return s+v},0);var s16=votes.slice(0,16).reduce(function(s,v){return s+v},0);
 var mc={SNH:"#667eea",GNZ:"#38ef7d",BEJ:"#f2994a",CKG:"#ee5a6f",CGT:"#4facfe"};
 var ctx=document.getElementById("app");
-var H=[];
+var H=['<div class="st">成员指标 · 终榜前 48 名官方总票</div>'];
 H.push('<div class="sum">');
-H.push('<div class="sc"><div class="n">'+members.length+'</div><div class="l">参选成员</div></div>');
-H.push('<div class="sc"><div class="n">'+(tot/10000).toFixed(1)+'万</div><div class="l">总票数</div></div>');
+H.push('<div class="sc"><div class="n">'+members.length+'</div><div class="l">终榜计分成员</div></div>');
+H.push('<div class="sc"><div class="n">'+(tot/10000).toFixed(1)+'万</div><div class="l">前 48 名官方总票</div></div>');
 H.push('<div class="sc"><div class="n">'+gini+'</div><div class="l">基尼系数</div></div>');
 H.push('<div class="sc"><div class="n">'+prN+'/'+members.length+'</div><div class="l">帕累托(80%票)</div></div>');
 H.push('<div class="sc"><div class="n">'+(votes[0]/10000).toFixed(1)+'万</div><div class="l">最高票</div></div>');
@@ -63,27 +66,27 @@ H.push('<div style="margin-top:6px;font-size:11px;color:#8899bb;text-align:cente
 H.push('<div class="cd"><h3>赫芬达尔指数 (HHI)</h3><div id="cg3" class="ch-sm"></div></div>');
 H.push('<div class="cd full"><h3>圈线 & 分层指标</h3><div id="cg4" class="ch"></div></div>');
 H.push('</div></div>');
-H.push('<div class="s"><div class="st">竞争态势</div><div class="g">');
+H.push('<div class="s"><div class="st">终榜前 48 名 · 相邻票差</div><div class="g">');
 H.push('<div class="cd" style="grid-column:span 1"><h3>最激烈 · 最小票差 Top 10</h3><table><tr><th>位次</th><th>上位</th><th>下位</th><th>差</th></tr>');
 for(var i=0;i<tight.length;i++){var g=tight[i];H.push('<tr><td><span style="color:#667eea">#'+g.r+'</span></td><td>'+g.a+'</td><td>'+g.b+'</td><td class="nm">'+g.g.toFixed(1)+'</td></tr>')}
 H.push('</table></div>');
 H.push('<div class="cd" style="grid-column:span 1"><h3>最稳 · 最大票差 Top 10</h3><table><tr><th>位次</th><th>上位</th><th>下位</th><th>差</th></tr>');
-for(var i=0;i<wide.length;i++){var g=wide[i];H.push('<tr><td><span style="color:#667eea">#'+g.r+'</span></td><td>'+g.a+'</td><td>'+g.b+'</td><td class="nm">'+g.g.toFixed(0)+'</td></tr>')}
+for(var i=0;i<wide.length;i++){var g=wide[i];H.push('<tr><td><span style="color:#667eea">#'+g.r+'</span></td><td>'+g.a+'</td><td>'+g.b+'</td><td class="nm">'+g.g.toFixed(1)+'</td></tr>')}
 H.push('</table></div></div></div>');
-H.push('<div class="s"><div class="st">队伍效率</div><div class="g">');
+H.push('<div class="s"><div class="st">队伍效率 · 终榜前 48 名</div><div class="g">');
 H.push('<div class="cd"><h3>集团权重指数</h3><div id="cg5" class="ch"></div></div>');
 H.push('<div class="cd"><h3>队伍人均票数</h3><div id="cg6" class="ch"></div></div>');
 H.push('</div></div>');
-H.push('<div class="s"><div class="st">粉丝分析</div><div class="g">');
+H.push('<div class="s"><div class="st">粉丝分析 · 全榜明票</div><div class="g">');
 H.push('<div class="cd"><h3>粉丝集中度</h3><div id="cg7" class="ch-sm"></div>');
 H.push('<div style="margin-top:6px;font-size:11px;color:#8899bb;text-align:center">Top20粉丝: '+ft20+'%<br>粉丝基尼: '+giniFan+'</div></div>');
 H.push('<div class="cd"><h3>999礼物排行</h3><div id="cg8" class="ch-sm"></div></div>');
 H.push('</div></div>');
 H.push('<div class="s"><div class="st">完整指标</div><div class="g"><div class="cd full" style="overflow-x:auto"><table><tr><th>类别</th><th>指标</th><th>数值</th></tr>');
-var rows=[["不平等","基尼系数",gini],["不平等","Top1占比",(votes[0]/tot*100).toFixed(1)+"%"],["不平等","Top7(神七)占比",(s7/tot*100).toFixed(1)+"%"],["不平等","Top16(选拔)占比",(s16/tot*100).toFixed(1)+"%"],["不平等","HHI",hhi],["不平等","帕累托",prN+"人("+(prN/members.length*100).toFixed(1)+"%)"],["圈线","神七圈",votes[6].toLocaleString()+"票"],["圈线","选拔组圈",votes[15].toLocaleString()+"票"],["圈线","UG圈",votes[31].toLocaleString()+"票"],["圈线","NG圈",votes[47].toLocaleString()+"票"],["竞争","最小票差",tight[0].g.toFixed(1)+"票"],["竞争","最大票差",wide[0].g.toFixed(0)+"票"],["粉丝","粉丝基尼",giniFan],["粉丝","Top20占比",ft20+"%"]];
+var rows=[["不平等","基尼系数",gini],["不平等","Top1占比",(votes[0]/tot*100).toFixed(1)+"%"],["不平等","Top7(神七)占比",(s7/tot*100).toFixed(1)+"%"],["不平等","Top16(选拔)占比",(s16/tot*100).toFixed(1)+"%"],["不平等","HHI",hhi],["不平等","帕累托",prN+"人("+(prN/members.length*100).toFixed(1)+"%)"],["圈线","神七圈",votes[6].toLocaleString()+"票"],["圈线","选拔组圈",votes[15].toLocaleString()+"票"],["圈线","UG圈",votes[31].toLocaleString()+"票"],["圈线","NG圈",votes[47].toLocaleString()+"票"],["竞争","最小票差",tight[0].g.toFixed(1)+"票"],["竞争","最大票差",wide[0].g.toFixed(1)+"票"],["粉丝","粉丝基尼",giniFan],["粉丝","Top20占比",ft20+"%"]];
 for(var i=0;i<rows.length;i++){H.push('<tr><td style="color:#667eea">'+rows[i][0]+'</td><td>'+rows[i][1]+'</td><td class="nm">'+rows[i][2]+'</td></tr>')}
 H.push('</table></div></div></div>');
-H.push('<div class="s"><div class="st">集团数据</div><div class="g"><div class="cd full" style="overflow-x:auto"><table><tr><th>集团</th><th>总票</th><th>占比</th><th>人数</th><th>人均</th><th>权重</th><th>选拔</th><th>神七</th></tr>');
+H.push('<div class="s"><div class="st">集团数据 · 终榜前 48 名</div><div class="g"><div class="cd full" style="overflow-x:auto"><table><tr><th>集团</th><th>总票</th><th>占比</th><th>人数</th><th>人均</th><th>权重</th><th>选拔</th><th>神七</th></tr>');
 var gArr=Object.keys(gs).map(function(k){var s=gs[k];return{n:k,v:s.t,sh:(s.t/tot*100).toFixed(1),c:s.c,avg:Math.round(s.t/s.c),pi:((s.t/s.c)/(tot/members.length)).toFixed(2),t16:s.t16,t7:s.t7}}).sort(function(a,b){return b.v-a.v});
 for(var i=0;i<gArr.length;i++){var g=gArr[i];H.push('<tr><td><span class="tag '+g.n.toLowerCase()+'">'+g.n+'</span></td><td class="nm">'+(g.v/10000).toFixed(1)+'万</td><td>'+g.sh+'%</td><td>'+g.c+'人</td><td class="nm">'+g.avg.toLocaleString()+'</td><td class="nm">'+g.pi+'</td><td>'+g.t16+'人</td><td>'+g.t7+'人</td></tr>')}
 H.push('</table></div></div></div>');
