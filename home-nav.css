@@ -1,0 +1,24 @@
+.home-nav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0 max(4%, (100% - 1120px) / 2);
+  background: #fff;
+  border-bottom: 1px solid #dce4ea;
+  font: 600 14px/1.5 "Microsoft YaHei", sans-serif;
+}
+.home-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #12675e;
+  text-decoration: none;
+}
+.home-nav a:hover, .home-nav a:focus-visible { text-decoration: underline; }
+html { scroll-padding-top: 46px; }
+@media print { .home-nav { display: none; } }

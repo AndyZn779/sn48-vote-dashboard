@@ -23,7 +23,7 @@ nav{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 nav a{background:white;border:1px solid #dfe4eb;border-radius:8px;padding:22px;transition:border-color .15s}
 nav a:hover,nav a:focus-visible{border-color:var(--accent);box-shadow:0 4px 16px #1723390b}
 strong{font-size:19px}
-strong:after{content:"↗";float:right;color:var(--accent);font:22px Arial}
+strong:after{content:"→";float:right;color:var(--accent);font:22px Arial}
 nav p{margin-top:10px}
 @media(min-width:821px){section+section nav{grid-template-columns:repeat(2,1fr)}}
 footer{border-top:1px solid #dfe4eb;padding-top:18px;font-size:14px;color:#576679;align-items:flex-start}
@@ -38,24 +38,24 @@ details a{display:block;margin-top:10px}
 <section>
 <h2><small>01</small>全团总选</h2>
 <nav>
-<a href="dashboard.html?v=fans43" target="_blank" rel="noopener"><strong>总选仪表盘</strong><p>官方前 48 名、明暗票金额与队伍排行</p></a>
-<a href="indicators.html?v=fans43" target="_blank" rel="noopener"><strong>量化指标</strong><p>基尼系数、头部集中度与成员竞争差距</p></a>
-<a href="comparison.html?v=fans43" target="_blank" rel="noopener"><strong>三年总选对比</strong><p>2024 至 2026 年的票数变化与排名门槛</p></a>
+<a href="dashboard.html?v=home1"><strong>总选仪表盘</strong><p>官方前 48 名、明暗票金额与队伍排行</p></a>
+<a href="indicators.html?v=home1"><strong>量化指标</strong><p>基尼系数、头部集中度与成员竞争差距</p></a>
+<a href="comparison.html?v=home1"><strong>三年总选对比</strong><p>2024 至 2026 年的票数变化与排名门槛</p></a>
 </nav>
 </section>
 <section>
 <h2><small>02</small>张倩专题</h2>
 <nav>
-<a href="zq_3year.html?v=fans43" target="_blank" rel="noopener"><strong>张倩三年对比</strong><p>历年排名、票数构成与头部粉丝贡献</p></a>
-<a href="zq_retention.html?v=flow1" target="_blank" rel="noopener"><strong>张倩粉丝留存分析</strong><p>新增、留存、回归与流失，逐年拆解票数和金额变化</p></a>
-<a href="zq_s2_analysis.html?v=fans43" target="_blank" rel="noopener"><strong>张倩 × Team SII</strong><p>官方票差、队内排名与明票竞争复盘</p></a>
-<a href="zq_report.html?v=fans43" target="_blank" rel="noopener"><strong>历年总选分析报告</strong><p>结合图表阅读张倩的得票趋势与支持结构</p></a>
+<a href="zq_3year.html?v=home1"><strong>张倩三年对比</strong><p>历年排名、票数构成与头部粉丝贡献</p></a>
+<a href="zq_retention.html?v=home1"><strong>张倩粉丝留存分析</strong><p>新增、留存、回归与流失，逐年拆解票数和金额变化</p></a>
+<a href="zq_s2_analysis.html?v=home1"><strong>张倩 × Team SII</strong><p>官方票差、队内排名与明票竞争复盘</p></a>
+<a href="zq_report.html?v=home1"><strong>历年总选分析报告</strong><p>结合图表阅读张倩的得票趋势与支持结构</p></a>
 </nav>
 </section>
 <footer>
 <details><summary>辅助页面</summary>
-<a href="zq_test.html?v=fans43" target="_blank" rel="noopener">图表显示测试</a>
-<a href="mobile.html?v=fans43" target="_blank" rel="noopener">旧版手机访问说明（临时链接可能失效）</a>
+<a href="zq_test.html?v=home1">图表显示测试</a>
+<a href="mobile.html?v=home1">旧版手机访问说明（临时链接可能失效）</a>
 </details>
 <div class="links"><a href="https://xox48.top/v2024/#/vote" target="_blank" rel="noopener">原始投票榜 ↗</a>
 <a href="https://github.com/AndyZn779/sn48-vote-dashboard" target="_blank" rel="noopener">GitHub 仓库 ↗</a></div>
@@ -64,7 +64,8 @@ details a{display:block;margin-top:10px}
 <script>
 if(location.protocol!=='file:'){
   const link=document.getElementById('online');
-  link.href='dashboard.html';
+  link.href='dashboard.html?v=home1';
+  link.removeAttribute('target');
   link.textContent='进入仪表盘 ↗';
 }
 </script>
