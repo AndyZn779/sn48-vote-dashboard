@@ -59,7 +59,7 @@ tbody th{background:#20364b;color:white}td:before{content:attr(data-year);float:
 <table><thead></thead><tbody></tbody></table>
 </main>
 <script src="finals-data.js?v=rank26"></script>
-<script src="kings-data.js?v=post279"></script>
+<script src="kings-data.js?v=post310"></script>
 <script>
 const $=s=>document.querySelector(s);
 const years=[2024,2025,2026];
@@ -106,7 +106,7 @@ const matches={
 const groups=[...members.values()];
 const countMembers=fn=>groups.filter(g=>g.some(fn)).length;
 $('#summary').textContent='至少两年有记录的 '+groups.filter(g=>g.length>=2).length+' 位成员中，'+countMembers(matches.any)+' 位至少两年单推王相同，其中 '+countMembers(matches.repeat)+' 位有连续记录，'+countMembers(returning)+' 位隔年回归。隔年回归不计入连任。';
-$('#coverage').textContent='来源：三届前 48 名、SNH48 补充名单及 2024、2025 年 BEJ48、GNZ48、CGT48、CKG48 伯乐海报，共 '+members.size+' 位成员、'+kings.length+' 条记录。名次取自成员终榜。连任统计包括海报昵称相同和已确认改名的记录。跨成员统计只计已核对的同一人。';
+$('#coverage').textContent='来源：三届前 48 名、SNH48 补充名单及 2024 至 2026 年 BEJ48、GNZ48、CGT48、CKG48 伯乐海报，共 '+members.size+' 位成员、'+kings.length+' 条记录。名次取自成员终榜。连任统计包括海报昵称相同和已确认改名的记录。跨成员统计只计已核对的同一人。';
 $('#stats').innerHTML=years.map(y=>{
   const rows=kings.filter(r=>r.year===y);
   const comparable=rows.filter(r=>members.get(r.name).some(x=>x.year===y-1));
