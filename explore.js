@@ -154,7 +154,8 @@ function sim(){
     const ranked=rows.map(r=>({...r,scoreAfter:r.score+(changes.get(r.name)||0)})).sort((a,b)=>b.scoreAfter-a.scoreAfter);
     const pos=ranked.findIndex(r=>r.name===focus.name),current=ranked[pos];
     const cuts=[7,16,32,48];
-    const presets=[['加 5,000',50000],['减 5,000',-50000]];
+    const adjustment=changes.get(focus.name)||0;
+    const presets=[['加 5,000',adjustment+50000],['减 5,000',adjustment-50000]];
     if(focus.dark!=null&&!light)presets.push(['扣除本人暗票',-Math.round(focus.dark*10)]);
     if(support(y,focus.name))for(const count of [1,3,10])presets.push(['扣明票前 '+count,-Math.round(removed(focus,count)*10)]);
     if(y===2026&&focus.name==='张倩')presets.push(['扣除霞姬',light?-19999:-42361]);
