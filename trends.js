@@ -16,7 +16,7 @@
   function plot(i, categories, lines, unit='票', axis={}, horizontal=false){
     const node=byId(i);
     if(!node)return;
-    const cat={type:'category',data:categories,axisLabel:{color:ink,interval:horizontal?0:'auto',width:105,overflow:'truncate',formatter:n=>n===zqSupport.key?'西米露补给站 /\n冬日部防卫队\n（应援会）':n}};
+    const cat={type:'category',data:categories,axisLabel:{color:ink,interval:horizontal?0:'auto',width:105,overflow:'truncate'}};
     const value={type:'value',axisLabel:{color:ink,formatter:label,hideOverlap:true},splitLine:{lineStyle:{color:'#8294b333'}},...axis};
     const labels=categories.length<=20 && (lines.length===1 || (categories.length===3 && lines.every(s=>s.type==='line')));
     echarts.init(node).setOption({
@@ -69,18 +69,15 @@
     plot(5,years,[series('头号粉丝',annual.map(a=>a.top[0][1]))]);
     plot(6,years,[series('基尼系数',annual.map(a=>a.gini),'line')],'',{min:.8,max:1});
     if(byId(7)){
-      const grouped=annual.map(a=>{
-        const votes=new Map();
-        for(const [n,v] of a.top){
-          const key=zqSupport.group(n);
-          votes.set(key,round((votes.get(key)??0)+v));
-        }
-        return votes;
-      });
-      const names=[...new Set(grouped.flatMap(m=>[...m.keys()]))].filter(n=>n!==zqSupport.key).reverse();
-      names.push(zqSupport.key);
-      byId(7).style.height=names.length*65+85+'px';
-      plot(7,names,annual.map((a,i)=>({...series(years[i],names.map(n=>grouped[i].get(n)??null)),label:{show:true,position:'right',color:ink,fontSize:10}})),'票',{},true);
+      const rows=zqSupport.rows.slice().reverse();
+      byId(7).style.height=rows.length*70+85+'px';
+      plot(7,rows.map(r=>r.name),years.map(y=>({
+        ...series(y,rows.map(r=>r.byYear[y]?r.byYear[y].votes/10:null)),
+        label:{show:true,position:'right',color:ink,fontSize:11,formatter:p=>{
+          const entry=rows[p.dataIndex].byYear[y];
+          return entry?fmt(p.value)+(entry.rank?'':' *'):'';
+        }}
+      })),'票',{},true);
     }
     const gifts=[...new Set(annual.flatMap(a=>a.gifts.map(g=>g[0])))];
     plot(8,years,gifts.map(n=>({...series(n+' 票礼物',annual.map(a=>a.gifts.find(g=>g[0]===n)?.[1]??0)),stack:'gift'})));

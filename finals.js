@@ -1,12 +1,66 @@
-// Only these exact aliases belong to the same reporting group.
 const zqSupport = (() => {
-  const aliases = new Set(['SNH48-张倩西米露补给站','张倩的冬日部防卫队','张倩的冬日部防卫队👛']);
-  const key = '西米露补给站 / 冬日部防卫队（应援会）';
-  const xiaji = new Set(['我将在热烈的夏季','霞姬','用大鸡腿守护我的Angel👛']);
-  const label = n => aliases.has(n) ? n+'（应援会）' :
-    xiaji.has(n) && n!=='霞姬' ? n+'（霞姬）' : n;
-  const group = n => aliases.has(n) ? key : xiaji.has(n) ? '霞姬' : n;
-  return {key,label,group};
+  const key = '张倩应援会';
+  const aliases = new Map([
+    ["顺 顺","顺顺"],
+    ["SNH48-张倩西米露补给站","张倩应援会"],
+    ["橘夏里的星星沙O_o","橘夏里的星星沙"],
+    ["忆白不白（lsoavgeo）","忆白不白"],
+    ["我将在热烈的夏季","霞姬"],
+    ["豆猫(倩宝单推)","豆猫"],
+    ["淞凌（退休版","淞凌"],
+    ["张倩的冬日部防卫队","张倩应援会"],
+    ["白嫖使小肥🐑快乐","🐑🐑🐑"],
+    ["蓝酱每天睡饱饱","蓝蓝"],
+    ["JumpJump跳跳大直男","跳跳"],
+    ["橙前咲面🐈","橙前咲面"],
+    ["453（只爱张倩版","453"],
+    ["冰奶茶不要钱☕","冰美式"],
+    ["松耸送嵩顺顺大王来送大鸡腿了","顺顺"],
+    ["用大鸡腿守护我的Angel👛","霞姬"],
+    ["蓝蓝每天睡饱饱","蓝蓝"],
+    ["轩可y👛","轩可y"],
+    ["宇宙无敌爆炸忙碌就是本豆姐👛","Potato"],
+    ["张倩的冬日部防卫队👛","张倩应援会"],
+    ["TTTiantian","TianTian"],
+    ["🐑🐑🐑～","🐑🐑🐑"],
+    ["从涵意👛","从涵意"],
+    ["冰美式不要钱👛（冰姐版）","冰美式"],
+    ["香蕉学姐窝爱泥👛","香蕉学姐"],
+    ["小生活-帅气萌神之母zq亲起版","小生活"],
+    ["MKS⏳","MKS"],
+    ["忆白不白（最喜欢张倩💖👛）","忆白不白"],
+    ["给我一块钱👛","给我一块钱"],
+    ["上海倩姐鲨鲨鲨谁是我的大鲨鱼","大鲨鱼"],
+    ["冰美式是本体(低头赶路版)","冰美式"],
+    ["淞凌（已老实","淞凌"],
+    ["杂交陨石👛","交杂陨石"],
+    ["橙前咲面👛","橙前咲面"],
+    ["白鹄hú💓👛","白鹄hú"],
+    ["Navis","navis"],
+    ["是鲨鱼哟","大鲨鱼"]
+  ]);
+  const label = n => aliases.get(n) ?? n;
+  // Confirmed matches outside the annual top 20, in tenths of a vote.
+  const extra = {
+    2024: [["冰美式是本体(低头赶路版)",100],["交杂陨石",12],["夏日烦恼风",10]],
+    2025: [["撒豆不球洞",610],["忆白不白（lsoavgeo）",560],["豆猫(倩宝单推)",390],["是花花呀",170],["是鲨鱼哟",80],["杼熠",30],["淞凌（已老实",20],["万里星芒",10]],
+    2026: [["夏日烦恼风",2260],["杂交陨石👛",1010],["希望睡个好觉",770],["453（只爱张倩版",380],["橙前咲面👛",360],["司辰",100],["橘夏里的星星沙O_o",100],["白鹄hú💓👛",50],["Navis",10]]
+  };
+  const fans = new Map();
+  const years = [2024,2025,2026];
+  for (const year of years) {
+    const top = annualVotes[year].top.map(([n,v])=>[n,Math.round(v*10)]);
+    [...top,...extra[year]].forEach(([raw,v],i)=>{
+      const name = label(raw);
+      if (!fans.has(name)) fans.set(name,{name,total:0,byYear:{}});
+      const fan = fans.get(name);
+      const entry = fan.byYear[year] ??= {votes:0,rank:i<20?i+1:null};
+      entry.votes += v;
+      fan.total += v;
+    });
+  }
+  const rows = [...fans.values()].sort((a,b)=>b.total-a.total);
+  return {key,label,years,rows};
 })();
 
 (() => {
@@ -33,10 +87,22 @@ const zqSupport = (() => {
     const total=annual.members.reduce((s,m)=>s+Math.round(m[1]*10),0);
     const details=(title,head,body)=>`<details><summary>${title}</summary><div class="scroll"><table><thead><tr>${head.map(h=>'<th>'+h+'</th>').join('')}</tr></thead><tbody>${body.join('')}</tbody></table></div></details>`;
     const support=[2024,2025,2026].map(y=>{
-      const entries=annualVotes[y].top.filter(([n])=>zqSupport.group(n)===zqSupport.key);
+      const entries=annualVotes[y].top.filter(([n])=>zqSupport.label(n)===zqSupport.key);
       return {y,name:entries.map(([n])=>zqSupport.label(n)).join('、'),votes:entries.reduce((s,[,v])=>s+Math.round(v*10),0)};
     });
     const supportTotal=sum(support,'votes');
+    const {rows:cohort,years}=zqSupport;
+    const combined=sum(cohort,'total');
+    const history=cohort.map(({name,byYear,total},i)=>{
+      const cells=years.map(y=>{
+        const entry=byYear[y];
+        if(!entry)return '<td>未匹配</td>';
+        return `<td>${cell(entry.votes)}<small class="light">${entry.rank?'#'+entry.rank:'榜外'}</small></td>`;
+      });
+      return `<tr><td>${i+1}. ${escapeName(name)}</td>${cells.join('')}<td class="official">${cell(total)}</td></tr>`;
+    });
+    const totals=years.map(y=>cohort.reduce((n,r)=>n+(r.byYear[y]?.votes??0),0));
+    history.unshift(`<tr class="z"><td>合计</td>${totals.map(v=>'<td>'+cell(v)+'</td>').join('')}<td>${cell(combined)}</td></tr>`);
     return `<p class="note">每票折合 35 元，含小数票。金额为等值估算，不代表实际消费或收入。蓝色实心为明票，橙色虚线斜纹为暗票。XOX48 核对时间：${annualVotes.date}。</p>
     <p>${personal?`张倩明票人均折合 <b>${money(z.light/annual.count)}</b>，前 20 名粉丝合计 <b>${money(top)}</b>，其余 ${annual.count-20} 人合计 ${money(z.light-top)}。${z.final==null?"官方票差未知。":`距前一名差 ${money(rows[z.rank-2].final-z.final)}，距第 32 名差 ${money(rows[31].final-z.final)}。`}`:
     `全榜 ${annual.members.length} 人明票折合 <b>${money(total)}</b>。官方前 48 名人均折合 ${money(sum(rows,'final')/48)}，其中冠军折合 ${money(rows[0].final)}。全榜明票与官方前 48 名有重叠，不能相加。`}</p>`+
@@ -47,6 +113,7 @@ const zqSupport = (() => {
     details('队伍金额排行 · 仅计官方前 48 名',['队伍','席位','官方折合','明票折合','暗票折合'],teams.map(t=>`<tr class="${t.team==='SNH/S2'?'z':''}"><td>${t.team}</td><td>${t.count}</td><td>${money(t.final)}${bar(t.light,t.final)}</td><td class="light">${money(t.light)}</td><td class="dark">${money(t.final-t.light)}</td></tr>`))+
     details('张倩应援会 · 三年合计 '+fmt(supportTotal)+' 票 · '+money(supportTotal),['年度昵称','明票','折合金额'],support.map(r=>`<tr><td class="fan">${r.y} · ${escapeName(r.name)}</td><td>${fmt(r.votes)}</td><td>${money(r.votes)}</td></tr>`))+
     details('张倩 · 前 20 名粉丝贡献折算',['粉丝','明票','折合金额','占明票'],fans.map(([n,v],i)=>`<tr><td class="fan">${i+1}. ${escapeName(n)}</td><td>${fmt(v)}</td><td>${money(v)}</td><td>${pct(v/z.light)}</td></tr>`))+
+    details('历年 Top20 粉丝对比 · 含榜外票 · '+cohort.length+' 组 · '+fmt(combined)+' 票 · '+money(combined),['简称',...years,'累计'],history)+
     details('张倩 · 计票礼物折算',['面值','数量','明票','折合金额'],annual.gifts.map(([n,v,q])=>`<tr><td>${escapeName(n)}</td><td>${q}</td><td>${fmt(v*10)}</td><td>${money(v*10)}</td></tr>`));
   }
   const pct = x => (100*x).toFixed(2)+'%';
