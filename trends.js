@@ -50,8 +50,37 @@
     byId(10).style.height='420px';
     plot(10,changes.map(m=>m[0]),[series('2024 至 2026 提升',changes.map(m=>m[1]-m[2]))],'位',{},true);
   }
+  function comparisons(light){
+    // Keep the original account ranking, including secondary accounts.
+    const gaps=members.map((list,i)=>round(light[i]-list[47][1]));
+    const scale=Math.max(1,...gaps.map(Math.abs));
+    const outside=annual.map((a,i)=>round(light[i]-total(a.top.map(f=>f[1]))));
+    const half=annual.map((a,i)=>{
+      let sum=0;
+      const at=a.top.findIndex(([,v])=>(sum+=Math.round(v*10))*2>=Math.round(light[i]*10));
+      return at<0?null:{count:at+1,votes:sum/10};
+    });
+    const ticks=Math.max(...half.map(h=>h?.count??0));
+    function row(id,y,title,amount,bar,caption){
+      byId(id).insertAdjacentHTML('beforeend',`<section><header><time>${y}</time><strong>${title}</strong><span>${amount}</span></header><div class="rail">${bar}</div>${caption}</section>`);
+    }
+    years.forEach((y,i)=>{
+      const gap=gaps[i],width=50*Math.abs(gap)/scale;
+      row(11,y,(gap<0?'落后 ':gap>0?'领先 ':'持平 ')+fmt(Math.abs(gap))+' 票',money(Math.abs(gap)),
+        `<i style="left:${gap<0?50-width:50}%;width:${width}%;background:${gap<0?'#fa8792':'#42cbb4'}"></i>`,
+        '第 48 名：'+fmt(members[i][47][1])+' 票');
+      row(12,y,fmt(outside[i])+' 票',money(outside[i]),
+        `<i style="width:${100*outside[i]/Math.max(...outside)}%;background:#56aff0"></i>`,
+        '占当年明票 '+(100*outside[i]/light[i]).toFixed(2)+'%');
+      const h=half[i];
+      row(13,y,h?'前 '+h.count+' 个账号':'超过 20 个账号',h?money(h.votes):'',
+        Array.from({length:ticks},(_,k)=>k<h?.count?'<i class="on"></i>':'<i></i>').join(''),
+        h?fmt(h.votes)+' 票 · 占 '+(100*h.votes/light[i]).toFixed(2)+'%':'未达到一半');
+    });
+  }
   function personal(){
     const light=members.map(a=>a.find(m=>m[0]==='张倩')[1]);
+    if(byId(11)) comparisons(light);
     const official=years.map(y=>electionFinals[y]?.find(m=>m[0]==='张倩'));
     const rank=members.map(a=>a.findIndex(m=>m[0]==='张倩')+1);
     const percent=k=>annual.map((a,i)=>round(total(a.top.slice(0,k).map(f=>f[1]))*100/light[i]));
@@ -65,7 +94,10 @@
       formatter:p=>p.value==null?'':'{sum|总 '+fmt(official[p.dataIndex][4]/10)+'}\n{gap|暗 +'+fmt(p.value)+'}'};
     plot(2,years,[{...series('明票',light),stack:'scores',label:lightLabel},{...series('暗票差额',official.map(r=>r?.[4]!=null?(r[4]-r[1])/10:null)),stack:'scores',label:darkLabel,itemStyle:{color:'rgba(245,157,48,.12)',borderColor:'#e68a20',borderType:'dashed',borderWidth:1.5,decal:{symbol:'rect',dashArrayX:[1,0],dashArrayY:[2,4],rotation:-0.8,color:'#e68a20'}}}],'票',{max:28000});
     plot(3,years,[series('粉丝数',annual.map(a=>a.count))],'人');
-    plot(4,years,[1,5,10,20].map(k=>series('前'+k,percent(k),'line')),'%');
+    plot(4,years,[1,5,10,20].map(k=>({
+      ...series('前'+k,percent(k),'line'),
+      label:{show:true,color:ink,fontSize:11,distance:1,position:k===20?'top':'bottom',formatter:'{c}%'}
+    })),'%',{min:0,max:100,interval:20});
     plot(5,years,[series('头号粉丝',annual.map(a=>a.top[0][1]))]);
     plot(6,years,[series('基尼系数',annual.map(a=>a.gini),'line')],'',{min:.8,max:1});
     if(byId(7)){
