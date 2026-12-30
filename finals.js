@@ -76,8 +76,9 @@ const zqSupport = (() => {
   const personal = page.startsWith('zq');
   const data = {};
   for (const [year, entries] of Object.entries(electionFinals)) {
+    const byName=new Map(kings.filter(k=>k.year===+year).map(k=>[k.name,k]));
     data[year] = entries.map(([name, light, original, team, final, song], i) =>
-      ({name, light, original, team, final, song, rank:i+1, dark:final==null?null:final-light, share:final==null?null:(final-light)/final}));
+      ({name, light, original, team, final, king:byName.get(name), song:song||byName.get(name)?.song, rank:i+1, dark:final==null?null:final-light, share:final==null?null:(final-light)/final}));
   }
   const fmt = n => (n/10).toLocaleString('zh-CN',{minimumFractionDigits:1,maximumFractionDigits:1});
   // Final rows store tenths of votes. Convert only at the display boundary.
@@ -174,8 +175,8 @@ const zqSupport = (() => {
       <div id="summary"></div>
       <div id="amounts"></div>
       <p class="note">来源：三届官方终榜海报与 XOX48 同年同名成员存档。<b class="dark">暗票差额</b>＝<b class="official">官方计分</b>－<b class="light">明票</b>，占比以官方计分为分母。仅将已确认的 2025 年张倩应援会暗票计入粉丝贡献，官方总票不重复累加。</p>
-      <details id="board"><summary>成员明细 · 官方总榜</summary>
-      <div class="tools"><input type="search" placeholder="搜索成员或作品" aria-label="搜索成员">
+      <p><a style="color:inherit" href="kings.html">全团单推王 · 三年伯乐贡献对照 →</a></p><details id="board"><summary>成员明细 · 官方总榜</summary>
+      <div class="tools"><input type="search" placeholder="成员、作品或单推王" aria-label="搜索成员">
       <select id="scope" aria-label="成员范围"><option value="all">全部成员</option><option value="near">张倩前后 5 名内</option><option value="team">Team SII</option></select>
       <select id="order" aria-label="排序"><option value="rank">官方名次</option><option value="dark">暗票从高到低</option><option value="share">暗票占比从高到低</option><option value="light">明票从高到低</option></select></div>
       <div id="list"></div></details>
@@ -188,8 +189,8 @@ const zqSupport = (() => {
     <div class="divider">${archive?'2024 至 2026 年 XOX48 明票对比 · 官方数据单独标注':'下方为 XOX48 明票榜及衍生指标 · 不含暗票，非官方排名'}</div>`;
   const get = id => root.getElementById(id);
   const bar = (light,final) => final==null?`<div class="bar" title="明票 ${fmt(light)}，暗票未知"><i style="width:100%"></i></div>`:`<div class="bar" title="明票 ${fmt(light)}，暗票 ${fmt(final-light)}"><i style="width:${100*light/final}%"></i><em></em></div>`;
-  const table = rows => `<div class="scroll"><table><thead><tr><th>官方名次</th><th class="official">官方票</th><th class="light">明票</th><th class="dark">暗票</th><th>暗票占比</th><th>明票排名</th><th>队伍</th>${rows[0].song?"<th>作品</th>":""}</tr></thead><tbody>${rows.map(r=>`
-    <tr class="${r.name==='张倩'?'z':''}"><td>#${r.rank} ${r.name}</td><td class="official">${cell(r.final)}</td><td class="light">${cell(r.light)}</td><td class="dark">${cell(r.dark)}</td><td>${r.share==null?"未知":pct(r.share)}${bar(r.light,r.final)}</td><td>#${r.original}</td><td>${r.team}</td>${r.song?`<td>${r.song}</td>`:""}</tr>`).join('')}</tbody></table></div>`;
+  const table = rows => `<div class="scroll"><table><thead><tr><th>官方名次</th><th class="official">官方票</th><th class="light">明票</th><th class="dark">暗票</th><th>暗票占比</th><th>明票排名</th><th>队伍</th><th>单推王</th><th>作品</th></tr></thead><tbody>${rows.map(r=>`
+    <tr class="${r.name==='张倩'?'z':''}"><td>#${r.rank} ${r.name}</td><td class="official">${cell(r.final)}</td><td class="light">${cell(r.light)}</td><td class="dark">${cell(r.dark)}</td><td>${r.share==null?"未知":pct(r.share)}${bar(r.light,r.final)}</td><td>#${r.original}</td><td>${r.team}</td><td>${r.king?(r.king.alias?escapeName(r.king.alias)+`<small>${escapeName(r.king.id)}</small>`:escapeName(r.king.id)):"未收录"}</td><td>${escapeName(r.song)}</td></tr>`).join('')}</tbody></table></div>`;
   const zq = year => data[year].find(r=>r.name==='张倩');
   const search = root.querySelector('input');
   function allAmounts(){
@@ -207,7 +208,7 @@ const zqSupport = (() => {
   if(page==='zq_s2_analysis') get('scope').value='near';
   function list(){
     const year=get('year').value, scope=get('scope').value, key=get('order').value;
-    const rows=data[year].filter(r=>(r.name+(r.song||"")).includes(search.value.trim()) &&
+    const rows=data[year].filter(r=>[r.name,r.song,r.king?.alias,r.king?.id].some(v=>v?.toLowerCase().includes(search.value.trim().toLowerCase())) &&
       (scope==='all'||(scope==='team'?r.team==='SNH/S2':Math.abs(r.rank-zq(year).rank)<=5)));
     if(key!=='rank') rows.sort((a,b)=>(b[key]??-1)-(a[key]??-1));
     get('list').innerHTML=rows.length?table(rows):'<p>该范围内没有匹配成员。</p>';

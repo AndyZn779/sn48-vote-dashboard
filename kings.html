@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>全团单推王 · 2024 至 2026</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f7fa;color:#172339;font:15px/1.6 "Microsoft YaHei",sans-serif}
+main{width:min(1160px,94%);margin:auto;padding:24px 0}
+a,b{color:#10695f}a{text-decoration:none}a:hover{text-decoration:underline}
+header,form{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header{justify-content:space-between;border-bottom:1px solid #dae1ea;padding-bottom:16px}
+h1{margin:22px 0 0;font-size:28px}
+p,small,output{color:#536478}p{margin:4px 0 16px}
+section{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+article,input,select{background:white;border:1px solid #dce3eb;border-radius:7px;padding:12px}
+article b{display:block;font-size:20px}
+input,select{font:inherit;color:inherit;padding:8px;min-width:0}
+input{flex:1;min-width:min(220px,100%)}
+output{display:block;margin:12px 0 6px}
+table{border-collapse:separate;border-spacing:0;width:100%;table-layout:fixed;background:white}
+th,td{padding:12px;text-align:left;border-bottom:1px solid #dae1ea;vertical-align:top;overflow-wrap:anywhere}
+thead th{background:#20364b;color:white;position:sticky;top:0}
+th:first-child{width:15%}
+small{display:block;font-size:13px}
+tr:hover,tr.focus{background:#eef9f6}
+em{font-style:normal;color:#a03a59;font-size:13px;display:block}
+@media(max-width:720px){
+section{grid-template-columns:1fr;gap:4px}article{padding:7px 10px}article b{display:inline;font-size:16px;margin-left:8px}
+thead{display:none}tr{display:block;border-bottom:6px solid #f5f7fa}td,tbody th:first-child{display:block;width:100%;padding:8px 12px}
+tbody th{background:#20364b;color:white}td:before{content:attr(data-year);float:left;width:52px;color:#536478}td>*{margin-left:52px;display:block}select{flex:auto}
+}
+</style>
+<main>
+<header><a href="index.html">← 返回首页</a><a href="dashboard.html">总选仪表盘 →</a></header>
+<h1>全团单推王 · 2024 至 2026</h1>
+<p id="coverage"></p>
+<section id="stats"></section>
+<p>张倩的单推王：2024、2025 年为顺顺，2026 年为 <b>霞姬</b>（荷兰正宗新疆大盘姬👛）。当年明票第一仍为顺顺，海报未列个人票数。</p>
+<form role="search">
+<input type="search" aria-label="搜索" placeholder="成员、单推王、作品或队伍">
+<select aria-label="年份"><option value="">三年对照</option><option>2026</option><option>2025</option><option>2024</option></select>
+<select aria-label="范围"><option value="">全部记录</option><option value="top">仅前 48 名</option><option value="extra">仅补充名单</option></select>
+<select aria-label="对比"><option value="">全部成员</option><option value="repeat">同成员连续两年及以上同名</option><option value="three">同成员三年同名</option><option value="multi">同年跨成员同名</option></select>
+</form>
+<output aria-live="polite"></output>
+<table><thead></thead><tbody></tbody></table>
+</main>
+<script src="finals-data.js"></script>
+<script src="kings-data.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const years=[2024,2025,2026];
+const members=Map.groupBy(kings,r=>r.name);
+const same=(r,y)=>members.get(r.name).some(x=>x.year===y&&x.id===r.id);
+const shared=r=>kings.filter(x=>x.year===r.year&&x.id===r.id&&x.name!==r.name);
+const three=r=>years.every(y=>same(r,y));
+$('#coverage').textContent='来源：六张最终阶段「伯乐贡献」海报，涵盖三届前 48 名和 SNH48 补充名单，共 '+members.size+' 位成员、'+kings.length+' 条记录。名次取自成员终榜，空白表示未收录。仅按海报昵称完全一致比较，不推定账号身份。';
+$('#stats').innerHTML=years.map(y=>{
+  const rows=kings.filter(r=>r.year===y);
+  const comparable=rows.filter(r=>members.get(r.name).some(x=>x.year===y-1));
+  const count=comparable.filter(r=>same(r,y-1)).length;
+  return '<article>'+y+' 年 · '+rows.length+' 条<b>'+(comparable.length?count+' / '+comparable.length+' 位与上年同名':'三年同名 '+rows.filter(three).length+' 位')+'</b>同年跨成员同名 '+new Set(rows.filter(r=>shared(r).length).map(r=>r.id)).size+' 组</article>';
+}).join('');
+const [search,year,scope,mode]=$('form').elements;
+const norm=s=>s.replace(/\s/g,'').toLowerCase();
+function draw(){
+  const cols=years.filter(y=>!year.value||y===+year.value);
+  const groups=Map.groupBy(kings.filter(r=>cols.includes(r.year)&&
+    (!scope.value||((r.rank>0&&r.rank<=48)===(scope.value==='top')))),r=>r.name);
+  const rows=[...groups.values()].filter(g=>g.some(r=>
+    [r.name,r.id,r.song,r.team,r.alias||''].some(s=>norm(s).includes(norm(search.value)))&&
+    (!mode.value||(mode.value==='three'?three(r):mode.value==='multi'?shared(r).length:same(r,r.year-1)||same(r,r.year+1)))));
+  const rank=g=>g.find(r=>r.year===cols.at(-1))?.rank||999;
+  rows.sort((a,b)=>rank(a)-rank(b));
+  $('output').textContent=rows.length+' 位成员 · '+(rows.length?'按 '+cols.at(-1)+' 年终榜排序，保留匹配成员的同期对照':'没有匹配记录');
+  $('thead').innerHTML='<tr><th>成员</th>'+cols.map(y=>'<th>'+y+' 年单推王</th>').join('')+'</tr>';
+  $('tbody').innerHTML=rows.map(g=>'<tr class="'+(g[0].name==='张倩'?'focus':'')+'"><th>'+g[0].name+'</th>'+cols.map(y=>{
+    const r=g.find(x=>x.year===y);
+    const other=r&&shared(r);
+    return '<td data-year="'+y+'">'+(!r?'<small>未收录</small>':
+      '<b>'+(r.alias||r.id)+'</b>'+(r.alias?'<small>海报：'+r.id+'</small>':'')+
+      '<small>'+(r.rank?'#'+r.rank+' · ':'')+r.team+' · '+r.song+'</small>'+
+      (same(r,y-1)?'<em>与上年同名</em>':'')+
+      (other.length?'<em>同年同名：'+other.map(x=>x.name).join('、')+'</em>':''))+'</td>';
+  }).join('')+'</tr>').join('');
+}
+$('form').oninput=draw;
+$('form').onsubmit=e=>e.preventDefault();
+draw();
+</script>
+</html>
