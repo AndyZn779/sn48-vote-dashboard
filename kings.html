@@ -41,7 +41,7 @@ tbody th{background:#20364b;color:white}td:before{content:attr(data-year);float:
 <input type="search" aria-label="搜索" placeholder="成员、单推王、作品或队伍">
 <select aria-label="年份"><option value="">三年对照</option><option>2026</option><option>2025</option><option>2024</option></select>
 <select aria-label="范围"><option value="">全部成员</option><option value="top">入选前 48 名的成员</option><option value="extra">入选补充名单的成员</option></select>
-<select aria-label="对比"><option value="">全部成员</option><option value="repeat">同成员连续两年及以上同名</option><option value="three">同成员三年同名</option><option value="multi">同年跨成员同名</option></select>
+<select aria-label="对比"><option value="">全部成员</option><option value="repeat">连续两年及以上连任</option><option value="three">连续三年连任</option><option value="multi">同年跨成员同名</option></select>
 </form>
 <output aria-live="polite"></output>
 <table><thead></thead><tbody></tbody></table>
@@ -52,15 +52,17 @@ tbody th{background:#20364b;color:white}td:before{content:attr(data-year);float:
 const $=s=>document.querySelector(s);
 const years=[2024,2025,2026];
 const members=Map.groupBy(kings,r=>r.name);
-const same=(r,y)=>members.get(r.name).some(x=>x.year===y&&x.id===r.id);
+// Confirmed nickname changes apply only to this member and these years.
+const supporterKey=r=>r.name==='唐程成'&&r.year===2026&&r.id==='阿兰🍊😘'?'阿兰':r.id;
+const same=(r,y)=>members.get(r.name).find(x=>x.year===y&&supporterKey(x)===supporterKey(r));
 const shared=r=>kings.filter(x=>x.year===r.year&&x.id===r.id&&x.name!==r.name);
 const three=r=>years.every(y=>same(r,y));
-$('#coverage').textContent='来源：六张最终阶段「伯乐贡献」海报，涵盖三届前 48 名和 SNH48 补充名单，共 '+members.size+' 位成员、'+kings.length+' 条记录。名次取自成员终榜，空白表示未收录。仅按海报昵称完全一致比较，不推定账号身份。';
+$('#coverage').textContent='来源：六张最终阶段「伯乐贡献」海报，涵盖三届前 48 名和 SNH48 补充名单，共 '+members.size+' 位成员、'+kings.length+' 条记录。名次取自成员终榜，空白表示未收录。连任统计包括海报昵称相同和已确认改名的记录。同名不代表身份已核实。';
 $('#stats').innerHTML=years.map(y=>{
   const rows=kings.filter(r=>r.year===y);
   const comparable=rows.filter(r=>members.get(r.name).some(x=>x.year===y-1));
   const count=comparable.filter(r=>same(r,y-1)).length;
-  return '<article>'+y+' 年 · '+rows.length+' 条<b>'+(comparable.length?count+' / '+comparable.length+' 位与上年同名':'三年同名 '+rows.filter(three).length+' 位')+'</b>同年跨成员同名 '+new Set(rows.filter(r=>shared(r).length).map(r=>r.id)).size+' 组</article>';
+  return '<article>'+y+' 年 · '+rows.length+' 条<b>'+(comparable.length?count+' / '+comparable.length+' 位单推王连任':'三年连任 '+rows.filter(three).length+' 位')+'</b>同年跨成员同名 '+new Set(rows.filter(r=>shared(r).length).map(r=>r.id)).size+' 组</article>';
 }).join('');
 const [search,year,scope,mode]=$('form').elements;
 const norm=s=>s.replace(/\s/g,'').toLowerCase();
@@ -79,10 +81,11 @@ function draw(){
   $('tbody').innerHTML=rows.map(g=>'<tr class="'+(g[0].name==='张倩'?'focus':'')+'"><th>'+g[0].name+'</th>'+cols.map(y=>{
     const r=g.find(x=>x.year===y);
     const other=r&&shared(r);
+    const prev=r&&same(r,y-1);
     return '<td data-year="'+y+'">'+(!r?'<small>未收录</small>':
       '<b>'+(r.alias||r.id)+'</b>'+(r.alias?'<small>海报：'+r.id+'</small>':'')+
       '<small>'+(r.rank?'#'+r.rank+' · ':'')+r.team+' · '+r.song+'</small>'+
-      (same(r,y-1)?'<em>'+(year.value?(y-1)+' 年同名：'+r.id:'与上年同名')+'</em>':'')+
+      (prev?'<em>'+(prev.id!==r.id?'已确认同一人 · '+(y-1)+' 年：'+prev.id:year.value?(y-1)+' 年同名：'+prev.id:'与上年同名')+'</em>':'')+
       (other.length?'<em>同年同名：'+other.map(x=>x.name).join('、')+'</em>':''))+'</td>';
   }).join('')+'</tr>').join('');
 }
