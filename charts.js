@@ -42,20 +42,20 @@ async function loadVotes(mode) {
       });
       if (!result.detail.list?.length || !result.detail.gift?.length) throw new Error('贡献榜不完整');
     } else {
-      const [fans, gifts, hour] = await Promise.all([
-        api('fansrank'), api('vote999'), mode === 'dashboard' ? api('hour_rank').catch(() => null) : null
-      ]);
+      const [fans, gifts] = await Promise.all([api('fansrank'), api('vote999')]);
       if (!fans.list?.length || !gifts.list?.length) throw new Error('榜单不完整');
       result.fans = fans.list.sort((a,b) => b.vote - a.vote);
       result.vote999 = gifts.list;
-      result.hourRank = Array.isArray(hour?.prev) ? hour.prev : [];
     }
     status.textContent = 'xox48.top · 接口读取时间 ' + new Date().toLocaleString();
     return result;
   } catch (error) {
     console.warn('使用存档', error);
     status.textContent = '接口不可用 · 显示存档 ' + voteArchive.date;
-    return {...voteArchive, hourRank:[], vote999:voteArchive.vote999.map(cy_name => ({cy_name}))};
+    // The archived 999 list stores names only. Its first 50 match the final API sample.
+    const giftWindow = voteArchive.date === '2026-12-30 01:08'
+      ? {start:'08-08 17:58:05',end:'08-08 18:00:16'} : null;
+    return {...voteArchive, giftWindow, vote999:voteArchive.vote999.map(cy_name => ({cy_name}))};
   } finally {
     clearTimeout(timer);
   }

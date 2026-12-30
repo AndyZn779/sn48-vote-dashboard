@@ -1,16 +1,18 @@
 <!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta charset="UTF-8"><title>SNH48 Group 计分查询 Dashboard</title><script src="vendor/dist/echarts.min.js"></script>
-<script src="charts.js"></script>
-<script src="snapshot.js?v=rank66"></script><style>*{margin:0;padding:0;box-sizing:border-box}body{background:#f0f2f5;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#333}.header{background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:white;padding:24px 32px;margin-bottom:24px}.header h1{font-size:24px;margin-bottom:4px}.header p{opacity:.85;font-size:14px}.container{max-width:1440px;margin:0 auto;padding:0 16px 40px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.card{background:white;border-radius:10px;padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.08)}.card h2{font-size:15px;font-weight:600;margin-bottom:12px;color:#444}.card.full{grid-column:1/-1}.card.half{grid-column:span 1}.chart{width:100%;height:360px}.chart-sm{height:300px}.chart-lg{height:420px}.stat-row{display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap}.stat-box{flex:1;min-width:140px;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);border-radius:8px;padding:14px 16px;color:white;text-align:center}.stat-box .num{font-size:22px;font-weight:700}.stat-box .label{font-size:12px;opacity:.85;margin-top:2px}.stat-box.green{background:linear-gradient(135deg,#11998e,#38ef7d)}.stat-box.orange{background:linear-gradient(135deg,#f2994a,#f2c94c)}.stat-box.pink{background:linear-gradient(135deg,#ee5a6f,#f093fb)}.stat-box.blue2{background:linear-gradient(135deg,#4facfe,#00f2fe)}.footer{text-align:center;color:#999;font-size:12px;margin-top:24px;padding:16px}@media(max-width:640px){.grid{grid-template-columns:1fr}.header{padding:16px 20px}}#chartTop20,#chartFans{height:500px}#chartHour{height:600px}#chart999{height:400px}</style></head><body>
+<script src="charts.js?v=gifts50"></script>
+<script src="snapshot.js?v=rank66"></script><style>*{margin:0;padding:0;box-sizing:border-box}body{background:#f0f2f5;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#333}.header{background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:white;padding:24px 32px;margin-bottom:24px}.header h1{font-size:24px;margin-bottom:4px}.header p{opacity:.85;font-size:14px}.container{max-width:1440px;margin:0 auto;padding:0 16px 40px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.card{background:white;border-radius:10px;padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.08)}.card h2{font-size:15px;font-weight:600;margin-bottom:12px;color:#444}.card.full{grid-column:1/-1}.card.half{grid-column:span 1}.chart{width:100%;height:360px}.chart-sm{height:300px}.chart-lg{height:420px}.stat-row{display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap}.stat-box{flex:1;min-width:140px;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);border-radius:8px;padding:14px 16px;color:white;text-align:center}.stat-box .num{font-size:22px;font-weight:700}.stat-box .label{font-size:12px;opacity:.85;margin-top:2px}.stat-box.green{background:linear-gradient(135deg,#11998e,#38ef7d)}.stat-box.orange{background:linear-gradient(135deg,#f2994a,#f2c94c)}.stat-box.pink{background:linear-gradient(135deg,#ee5a6f,#f093fb)}.stat-box.blue2{background:linear-gradient(135deg,#4facfe,#00f2fe)}.footer{text-align:center;color:#999;font-size:12px;margin-top:24px;padding:16px}@media(max-width:640px){.grid{grid-template-columns:1fr}.header{padding:16px 20px}}#chartTop20,#chartFans,#chart999{height:500px}
+.gift-heading{display:flex;flex-wrap:wrap;align-items:baseline;gap:5px 12px}
+#giftWindow{font-size:12px;font-weight:400;color:#526078;line-height:1.5;font-variant-numeric:tabular-nums}
+</style></head><body>
 <link rel="stylesheet" href="home-nav.css">
 <nav class="home-nav"><a href="index.html?v=club25">← 返回首页</a></nav><div class="header"><h1>🏆 SNH48 Group 计分查询 Dashboard</h1><p id="source">正在读取 xox48.top 榜单…</p></div>
 <script src="finals-data.js?v=rank26"></script><script src="annual.js"></script><script src="kings-data.js?v=post318"></script><script src="finals.js?v=rank26" data-page="dashboard"></script>
-<div class="container"><div class="stat-row"><div class="stat-box"><div class="num">…</div><div class="label">参选成员</div></div><div class="stat-box green"><div class="num">…</div><div class="label">全榜明票</div></div><div class="stat-box orange"><div class="num">…</div><div class="label">人均明票</div></div><div class="stat-box pink"><div class="num">…</div><div class="label">冠军官方总票</div></div><div class="stat-box blue2"><div class="num">…</div><div class="label">最高粉丝贡献</div></div></div><div class="grid"><div class="card"><h2>🥇 终榜 Top 20 · 官方总票</h2><div id="chartTop20" class="chart"></div></div><div class="card"><h2>🎯 集团明票分布</h2><div id="chartGroup" class="chart"></div></div><div class="card full"><h2>🏷️ 各队明票排行</h2><div id="chartTeams" class="chart chart-lg"></div></div><div class="card half"><h2>📊 终榜前 48 名 · 官方总票</h2><div id="chartDist" class="chart chart-sm"></div></div><div class="card half"><h2>👥 各集团参选人数</h2><div id="chartGroupCount" class="chart chart-sm"></div></div><div class="card"><h2>⭐ Top 20 粉丝</h2><div id="chartFans" class="chart"></div></div><div class="card"><h2>⏰ 小时榜 Top 25</h2><div id="chartHour" class="chart"></div></div><div class="card"><h2>🎁 近期 999 礼物排行</h2><div id="chart999" class="chart chart-sm"></div></div></div></div><div class="footer">数据来源: xox48.top | 更新时间: 2026年 | Dashboard 自动生成</div>
+<div class="container"><div class="stat-row"><div class="stat-box"><div class="num">…</div><div class="label">参选成员</div></div><div class="stat-box green"><div class="num">…</div><div class="label">全榜明票</div></div><div class="stat-box orange"><div class="num">…</div><div class="label">人均明票</div></div><div class="stat-box pink"><div class="num">…</div><div class="label">冠军官方总票</div></div><div class="stat-box blue2"><div class="num">…</div><div class="label">最高粉丝贡献</div></div></div><div class="grid"><div class="card"><h2>🥇 终榜 Top 20 · 官方总票</h2><div id="chartTop20" class="chart"></div></div><div class="card"><h2>🎯 集团明票分布</h2><div id="chartGroup" class="chart"></div></div><div class="card full"><h2>🏷️ 各队明票排行</h2><div id="chartTeams" class="chart chart-lg"></div></div><div class="card half"><h2>📊 终榜前 48 名 · 官方总票</h2><div id="chartDist" class="chart chart-sm"></div></div><div class="card half"><h2>👥 各集团参选人数</h2><div id="chartGroupCount" class="chart chart-sm"></div></div><div class="card"><h2>⭐ Top 20 粉丝</h2><div id="chartFans" class="chart"></div></div><div class="card"><h2 class="gift-heading">🎁 近期 999 礼物排行 <small id="giftWindow"></small></h2><div id="chart999" class="chart"></div></div></div></div><div class="footer">数据来源: xox48.top | 更新时间: 2026年 | Dashboard 自动生成</div>
 <script>
 loadVotes('dashboard').then(function(allData) {
     var members = allData.members;
     var fans = allData.fans;
     var vote999 = allData.vote999;
-    var hourRank = allData.hourRank;
     
     // Process data (same logic as original)
     var totalVotes = members.reduce(function(s,m){return s+parseFloat(m.vote)},0);
@@ -64,7 +66,14 @@ loadVotes('dashboard').then(function(allData) {
     // Chart 4: Vote distribution
     var c4=echarts.init(document.getElementById('chartDist'));
     var distData=finals.map(function(m,i){return[i+1,parseFloat(m.vote)]});
-    c4.setOption({tooltip:{trigger:'axis',formatter:function(p){var d=p[0];return'排名 #'+d.data[0]+'<br/>票数: <b>'+d.data[1].toLocaleString()+'</b><br/>'+finals[d.data[0]-1].nickname}},grid:{left:10,right:20,top:20,bottom:30,containLabel:true},xAxis:{type:'value',name:'排名',nameTextStyle:{fontSize:10},axisLabel:{fontSize:10}},yAxis:{type:'value',name:'票数',nameTextStyle:{fontSize:10},axisLabel:{fontSize:10,formatter:function(v){return v>=10000?(v/10000).toFixed(0)+'万':v}}},series:[{type:'line',data:distData,smooth:false,symbolSize:3,areaStyle:{opacity:0.15,color:'#667eea'},itemStyle:{color:'#667eea'},markLine:{silent:true,data:[{yAxis:finals[0].vote/10,label:{formatter:'10%线'}}]}}]});
+    c4.setOption({
+      tooltip:{trigger:'axis',confine:true,formatter:function(p){var d=p[0];return'排名 #'+d.data[0]+'<br/>票数: <b>'+d.data[1].toLocaleString()+'</b><br/>'+finals[d.data[0]-1].nickname}},
+      grid:{left:6,right:56,top:36,bottom:38,containLabel:true},
+      xAxis:{type:'value',name:'排名',nameLocation:'middle',nameGap:28,axisLabel:{fontSize:11}},
+      yAxis:{type:'value',name:'票数',nameGap:14,axisLabel:{fontSize:11,formatter:function(v){return v>=10000?(v/10000).toFixed(0)+'万':v}}},
+      series:[{type:'line',data:distData,smooth:false,symbolSize:3,areaStyle:{opacity:0.15,color:'#667eea'},itemStyle:{color:'#667eea'},
+        markLine:{silent:true,data:[{yAxis:finals[0].vote/10,label:{formatter:'10%线',fontSize:11}}]}}]
+    });
     
     // Chart 5: Group count
     var gc={};members.forEach(function(m){if(!gc[m.gname])gc[m.gname]=0;gc[m.gname]++});
@@ -77,22 +86,20 @@ loadVotes('dashboard').then(function(allData) {
     var c6=echarts.init(document.getElementById('chartFans'));
     c6.setOption({tooltip:{trigger:'axis',axisPointer:{type:'shadow'},formatter:function(p){var d=p[0];return'<b>'+d.name+'</b><br/>贡献: <b>'+d.value.toLocaleString()+'</b><br/>主推: '+d.data.target+'<br/>占比: '+d.data.percent}},grid:{left:10,right:42,top:20,bottom:60,containLabel:true},xAxis:{type:'value',axisLabel:{fontSize:10,formatter:function(v){return v>=10000?(v/10000).toFixed(0)+'万':v}}},yAxis:{type:'category',data:top20fans.map(function(f){return f.user_name.substring(0,10)}).reverse(),axisLabel:{interval:0,fontSize:10}},series:[{type:'bar',data:top20fans.map(function(f){var v=parseFloat(f.vote);return{value:v,itemStyle:{color:v>10000?'#ee5a6f':v>5000?'#f2994a':'#667eea'},target:f.fisrt,percent:f.percent}}).reverse(),barMaxWidth:20,label:{show:true,position:'right',fontSize:9,formatter:function(p){return p.value>=10000?(p.value/10000).toFixed(1)+'万':p.value}}}]});
     
-    // Chart 7: Hour rank
-    if (!hourRank.length) {
-      var hourBox = document.getElementById('chartHour');
-      hourBox.textContent = '暂无可用的小时榜记录';
-      hourBox.style.cssText = 'height:auto;padding:32px;text-align:center;color:#637184';
-    } else {
-    var c7=echarts.init(document.getElementById('chartHour'));
-    var sortedHour=[].concat(hourRank).sort(function(a,b){return parseInt(a.rank)-parseInt(b.rank)});
-    c7.setOption({tooltip:{trigger:'axis',axisPointer:{type:'shadow'},formatter:function(p){var d=p[0];return'#'+d.data.rank+' <b>'+d.name+'</b><br/>小时票: '+d.value+'<br/>队伍: '+d.data.team}},grid:{left:10,right:42,top:20,bottom:60,containLabel:true},xAxis:{type:'value',axisLabel:{fontSize:10}},yAxis:{type:'category',data:sortedHour.map(function(h){return h.user_name}).reverse(),axisLabel:{interval:0,fontSize:10}},series:[{type:'bar',data:sortedHour.map(function(h){var v=parseFloat(h.vote);return{value:v,itemStyle:{color:groupColors[h.gname]||'#667eea'},rank:h.rank,team:h.gname+'/'+h.tname}}).reverse(),barMaxWidth:18,label:{show:true,position:'right',fontSize:9}}]});
-    
+    // Use the same newest-first sample for the time window and the counts.
+    const recent = vote999.slice(0,50);
+    const start = recent.at(-1).msg_time || allData.giftWindow?.start;
+    const end = recent[0].msg_time || allData.giftWindow?.end;
+    let period = '时间未提供';
+    if (start && end) {
+      const sameDay = start.split(' ')[0] === end.split(' ')[0];
+      period = '2026-' + start + ' 至 ' + (sameDay ? end.split(' ')[1] : end);
     }
-    // Chart 8: 999 gifts
-    var cy999={};vote999.slice(0,50).forEach(function(r){if(!cy999[r.cy_name])cy999[r.cy_name]=0;cy999[r.cy_name]++});
+    document.getElementById('giftWindow').textContent = '最近 ' + recent.length + ' 条 · ' + period;
+    var cy999={};recent.forEach(function(r){if(!cy999[r.cy_name])cy999[r.cy_name]=0;cy999[r.cy_name]++});
     var g999Data=Object.keys(cy999).map(function(k){return{name:k,value:cy999[k]}}).sort(function(a,b){return b.value-a.value}).slice(0,15);
     var c8=echarts.init(document.getElementById('chart999'));
-    c8.setOption({tooltip:{trigger:'axis',axisPointer:{type:'shadow'}},grid:{left:10,right:20,top:20,bottom:30,containLabel:true},xAxis:{type:'value',axisLabel:{fontSize:10}},yAxis:{type:'category',data:g999Data.map(function(d){return d.name}).reverse(),axisLabel:{interval:0,fontSize:11}},series:[{type:'bar',data:g999Data.map(function(d){return{value:d.value,itemStyle:{color:'#f093fb'}}}).reverse(),barMaxWidth:24,label:{show:true,position:'right',fontSize:11,fontWeight:'bold'}}]});
+    c8.setOption({tooltip:{trigger:'axis',axisPointer:{type:'shadow'}},grid:{left:10,right:36,top:12,bottom:16,containLabel:true},xAxis:{type:'value',minInterval:1,axisLabel:{fontSize:10}},yAxis:{type:'category',data:g999Data.map(function(d){return d.name}).reverse(),axisLabel:{interval:0,fontSize:11}},series:[{type:'bar',data:g999Data.map(function(d){return{value:d.value,itemStyle:{color:'#f093fb'}}}).reverse(),barMaxWidth:24,label:{show:true,position:'right',fontSize:11,fontWeight:'bold'}}]});
     
     console.log('Dashboard updated with live data:', new Date().toLocaleString());
   }).catch(function(err) {
