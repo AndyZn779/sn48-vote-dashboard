@@ -70,7 +70,7 @@ function profile(){
     '<h2>得票变化</h2>'+rows.map(r=>bar(r.y+' 年',r.light,max,r.dark||0)).join('')+
     '<p>蓝色为明票，橙色为暗票。官方总票未公布时仅展示明票，缺失项不计为零。</p>'+
     '<h2 id="leaders-title">三年明票贡献前十</h2>'+
-    '<p>悬停或点按昵称，查看三年同名记录的票数和排名，含前十以外的记录。同名不代表同一人。占比按该成员当年明票总数计算。</p>'+
+    '<p>悬停或点按昵称，查看各年明票、占比、排名和三年累计。占比按该成员当年明票总数计算。累计包含前十以外的同名记录，同名不代表同一人。</p>'+
     profileLeaders()+'<aside id="rank-tip" role="tooltip" hidden></aside>');
   const nicknames=page.querySelectorAll('.profile-leaders .fan-name');
   const tip=$('#rank-tip');
@@ -85,7 +85,10 @@ function profile(){
     cancelAnimationFrame(frame);
     tip.hidden=!anchor;
     if(!anchor)return;
-    tip.innerHTML='<strong>'+esc(nick)+'</strong>'+years.map(t=>rankYear(t,nick)).join('');
+    const annual=years.map(t=>rankYear(t,nick));
+    const total=sum(annual.map(row=>row.votes10))/10;
+    tip.innerHTML='<strong>'+esc(nick)+'</strong>'+annual.map(row=>row.html).join('')+
+      '<footer>三年累计明票 <b>'+fmt(total)+' 票</b></footer><small>仅统计已收录的同名记录</small>';
     frame=requestAnimationFrame(()=>{
       if(!anchor.isConnected)return;
       const rect=anchor.closest('td').getBoundingClientRect();
@@ -119,7 +122,8 @@ function rankYear(t,nick){
   }
   let detail;
   if(matches.length){
-    detail=matches.map(([pos,v])=>'<div><b>'+fmt(v)+' 票</b><span>第 '+pos+' 名</span></div>').join('');
+    const light=record(t,name)?.light;
+    detail=matches.map(([pos,v])=>'<div><b>'+fmt(v)+' 票</b><span class="share">'+pct(v,light)+'</span><span>第 '+pos+' 名</span></div>').join('');
   }else if(!record(t,name)){
     detail=esc(statuses.get(name)?.get(t)||'暂无该年度明票榜');
   }else if(!available){
@@ -127,7 +131,10 @@ function rankYear(t,nick){
   }else{
     detail=limitedBoards[t]?.includes(name)?'仅收录前 500 名，未查到同名记录':'未查到同名记录';
   }
-  return '<section><span>'+t+' 年</span><div>'+detail+'</div></section>';
+  return {
+    html:'<section><span>'+t+' 年</span><div>'+detail+'</div></section>',
+    votes10:sum(matches.map(([,v])=>Math.round(v*10)))
+  };
 }
 function profileLeaders(){
   const columns=years.map(t=>{
