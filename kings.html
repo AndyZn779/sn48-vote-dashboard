@@ -76,9 +76,9 @@ tbody th a{color:inherit}
 <div></div><small>仅列有单推王记录的年份。明票按当年已确认的明票昵称或海报原名匹配，仅列有正票的成员。同名可能不同人，部分榜单仅收录前 500 名。</small>
 </aside>
 <script src="finals-data.js?v=rank26"></script>
-<script src="kings-data.js?v=k320-1"></script>
-<script src="supporters.js?v=k320-1"></script>
-<script src="cross-targets.js?v=2"></script>
+<script src="kings-data.js?v=gnz35"></script>
+<script src="supporters.js?v=gnz35"></script>
+<script src="cross-targets.js?v=gnz35"></script>
 <script>
 const $=s=>document.querySelector(s);
 function fanName(fan,label){
@@ -88,7 +88,7 @@ $('#crossTitle').textContent='跨成员单推王 · 已确认 '+crossFans.length
 $('#cross').innerHTML=
   crossFans.map(fan=>'<div><b>'+fanName(fan,fan.name)+' · '+fan.memberCount+' 位成员<small> '+fan.codes+'</small></b>'+
     [...Map.groupBy(fan.rows,r=>r.year)].map(([y,rows])=>'<span><time>'+y+'</time>'+rows.map(r=>r.name).join('、')+
-      ' <small>'+fanName(fan,rows[0].id)+'</small></span>').join('')+'</div>').join('');
+      ' <small>'+fanName(fan,[...new Set(rows.map(r=>r.id))].join(' / '))+'</small></span>').join('')+'</div>').join('');
 const three=r=>years.every(y=>same(r,y));
 const returning=r=>members.get(r.name).length===3&&same(r,2024)&&same(r,2026)&&!same(r,2025);
 const matches={
@@ -130,7 +130,7 @@ function draw(){
   rows.sort((a,b)=>rank(a)-rank(b));
   $('output').textContent=rows.length+' 位成员 · '+(rows.length?'按 '+cols.at(-1)+' 年终榜排序'+(year.value?'':'，展示三年全部已收录记录'):'没有匹配记录');
   $('thead').innerHTML='<tr><th>成员</th>'+cols.map(y=>'<th>'+y+' 年单推王</th>').join('')+'</tr>';
-  $('tbody').innerHTML=rows.map(g=>'<tr class="'+(g[0].name==='张倩'?'focus':'')+'"><th><a href="explore.html?v=k320-1#profile?name='+encodeURIComponent(g[0].name)+'">'+g[0].name+'</a></th>'+cols.map(y=>{
+  $('tbody').innerHTML=rows.map(g=>'<tr class="'+(g[0].name==='张倩'?'focus':'')+'"><th><a href="explore.html?v=gnz35#profile?name='+encodeURIComponent(g[0].name)+'">'+g[0].name+'</a></th>'+cols.map(y=>{
     const r=g.find(x=>x.year===y);
     const fan=crossByRecord.get(r);
     const prev=r&&same(r,y-1);
@@ -147,5 +147,5 @@ $('form').oninput=draw;
 $('form').onsubmit=e=>e.preventDefault();
 draw();
 </script>
-<script src="fan-card.js?v=2"></script>
+<script src="fan-card.js?v=gnz35"></script>
 </html>

@@ -27,7 +27,7 @@
         item.textContent=text;
         group.append(item);
       }
-      add('dt',year+' 年 · '+fan.rows.find(r=>r.year===year).id,'year');
+      add('dt',year+' 年 · '+[...new Set(fan.rows.filter(r=>r.year===year).map(r=>r.id))].join(' / '),'year');
       add('dt','担任单推王','king');
       add('dd',names.join('、'),'king');
       const alias=voteAliases[year]?.[code];
