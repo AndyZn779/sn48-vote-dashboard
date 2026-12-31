@@ -86,9 +86,10 @@ function profile(){
     tip.hidden=!anchor;
     if(!anchor)return;
     const annual=years.map(t=>rankYear(t,nick));
-    const total=sum(annual.map(row=>row.votes10))/10;
+    const total10=sum(annual.map(row=>row.votes10));
     tip.innerHTML='<strong>'+esc(nick)+'</strong>'+annual.map(row=>row.html).join('')+
-      '<footer>三年累计明票 <b>'+fmt(total)+' 票</b></footer><small>仅统计已收录的同名记录</small>';
+      '<footer>三年累计明票 <b>'+fmt(total10/10)+' 票</b><span class="amount">'+voteAmount(total10)+'</span></footer>'+
+      '<small>仅统计已收录的同名明票，按每票 35 元折算</small>';
     frame=requestAnimationFrame(()=>{
       if(!anchor.isConnected)return;
       const rect=anchor.closest('td').getBoundingClientRect();
@@ -113,6 +114,8 @@ function profile(){
   }
 }
 const profileTop=t=>t===2026?fanLeaders[name]:profileHistory[t]?.[name];
+const yuanFormat=new Intl.NumberFormat('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2});
+const voteAmount=votes10=>'¥'+yuanFormat.format(votes10*35/10);
 function rankYear(t,nick){
   const matches=[];
   (profileTop(t)||[]).forEach(([n,v],i)=>{if(n===nick)matches.push([i+1,v])});
@@ -131,10 +134,9 @@ function rankYear(t,nick){
   }else{
     detail=limitedBoards[t]?.includes(name)?'仅收录前 500 名，未查到同名记录':'未查到同名记录';
   }
-  return {
-    html:'<section><span>'+t+' 年</span><div>'+detail+'</div></section>',
-    votes10:sum(matches.map(([,v])=>Math.round(v*10)))
-  };
+  const votes10=sum(matches.map(([,v])=>Math.round(v*10)));
+  const amount=matches.length?'<span class="amount">'+voteAmount(votes10)+'</span>':'';
+  return {html:'<section><span>'+t+' 年</span><div>'+detail+'</div>'+amount+'</section>',votes10};
 }
 function profileLeaders(){
   const columns=years.map(t=>{
