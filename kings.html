@@ -17,6 +17,14 @@ article,input,select{background:white;border:1px solid #dce3eb;border-radius:7px
 article b{display:block;font-size:20px}
 input,select{font:inherit;color:inherit;padding:8px;min-width:0}
 input{flex:1;min-width:min(220px,100%)}
+@media(max-width:1050px){
+form{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+input{grid-column:span 3;min-width:0}
+}
+@media(max-width:620px){
+form{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+input,select[aria-label="年份"]{grid-column:1/-1}
+}
 output{display:block;margin:12px 0 6px}
 table{border-collapse:separate;border-spacing:0;width:100%;table-layout:fixed;background:white}
 th,td{padding:12px;text-align:left;border-bottom:1px solid #dae1ea;vertical-align:top;overflow-wrap:anywhere}
@@ -67,10 +75,12 @@ tbody th a{color:inherit}
 <form role="search">
 <input type="search" aria-label="搜索" placeholder="成员、单推王、作品、队伍或状态">
 <select aria-label="年份"><option value="">三年对照</option><option>2026</option><option>2025</option><option>2024</option></select>
-<select aria-label="范围"><option value="">全部成员</option>
+<select aria-label="分团"><option value="">全部分团</option></select>
+<select aria-label="队伍"><option value="">全部队伍</option></select>
+<select aria-label="范围"><option value="">全部范围</option>
 <optgroup label="单推王名单"><option value="top">入选前 48 名的成员</option><option value="extra">入选补充名单的成员</option></optgroup>
 <optgroup id="statusFilters" label="成员状态"><option>未参选</option><option>未入团</option><option>总选后入团</option><option>已退团</option><option>总选中途退团</option><option>暂休</option><option>不再统计</option><option>毕业</option><option>升堂</option></optgroup></select>
-<select aria-label="对比"><option value="">全部成员</option><option value="any">至少两年相同</option><option value="repeat">连续两年及以上</option><option value="three">连续三年</option><option value="return">隔年回归</option><option value="multi">已确认跨成员</option></select>
+<select aria-label="对比"><option value="">全部对比类型</option><option value="any">至少两年相同</option><option value="repeat">连续两年及以上</option><option value="three">连续三年</option><option value="return">隔年回归</option><option value="multi">已确认跨成员</option></select>
 </form>
 <output aria-live="polite"></output>
 <table><thead></thead><tbody></tbody></table>
@@ -113,7 +123,35 @@ $('#stats').innerHTML=years.map(y=>{
   const count=comparable.filter(r=>same(r,y-1)).length;
   return '<article>'+y+' 年 · '+rows.length+' 条<b>'+(comparable.length?'连任 '+count+' / '+comparable.length+' · '+(100*count/comparable.length).toFixed(2)+'%':'三年连任 '+rows.filter(three).length+' 位')+'</b>已确认跨成员粉丝当年涉及 '+rows.filter(matches.multi).length+' 位成员</article>';
 }).join('');
-const [search,year,scope,mode]=$('form').elements;
+const [search,year,branch,team,scope,mode]=$('form').elements;
+const branchNames={SNH:'SNH48',GNZ:'GNZ48',BEJ:'BEJ48',CKG:'CKG48',CGT:'CGT48',IDFT:'IDOLS FT'};
+const teamNames={S2:'SII',N2:'NII',H2:'HII',X:'X',G:'G',N3:'NIII',Z:'Z',B:'B',E:'E',C:'C',K:'K',C2:'CII',G2:'GII'};
+// Keep printed team strings intact. YBS and 预备生 share one filter.
+const affiliations=new Map(kings.map(r=>{
+  const [group,code]=r.team.split('/');
+  return [r.team,{group,unit:code==='YBS'?'预备生':code}];
+}));
+const units=[...affiliations.values()];
+for(const [code,label] of Object.entries(branchNames)){
+  if(units.some(u=>u.group===code))branch.add(new Option(label,code));
+}
+function updateTeams(){
+  const previous=team.value;
+  const available=new Set(units.filter(u=>!branch.value||u.group===branch.value).map(u=>u.unit));
+  team.length=1;
+  for(const [code,label] of Object.entries(teamNames)){
+    if(available.has(code))team.add(new Option('Team '+label,code));
+  }
+  if(available.has('预备生'))team.add(new Option('预备生','预备生'));
+  team.disabled=team.length===1;
+  if(available.has(previous))team.value=previous;
+}
+function inTeam(r){
+  const {group,unit}=affiliations.get(r.team);
+  return (!branch.value||group===branch.value)&&(!team.value||unit===team.value);
+}
+branch.oninput=updateTeams;
+updateTeams();
 const statusFilters=$('#statusFilters');
 const comparisonHint=search.placeholder;
 const norm=s=>s.replace(/\s/g,'').toLowerCase();
@@ -128,8 +166,8 @@ function draw(){
   const query=norm(search.value);
   const rows=groups.filter(g=>{
     const name=g[0].name;
-    const records=g.filter(r=>cols.includes(r.year));
-    if(single&&!records.length)return false;
+    const records=g.filter(r=>cols.includes(r.year)&&inTeam(r));
+    if(!records.length)return false;
     const labels=cols.map(y=>statuses.get(name)?.get(y)).filter(Boolean);
     if(scope.value==='top'||scope.value==='extra'){
       if(!records.some(r=>(r.rank>0&&r.rank<=48)===(scope.value==='top')))return false;
@@ -141,7 +179,8 @@ function draw(){
   });
   const rank=g=>g.find(r=>r.year===cols.at(-1))?.rank||999;
   rows.sort((a,b)=>rank(a)-rank(b));
-  $('output').textContent=rows.length+' 位成员 · '+(rows.length?'按 '+cols.at(-1)+' 年终榜排序'+(single?'，仅显示当年有单推王的成员':'，展示三年全部已收录记录'):'没有匹配记录');
+  const hint=single?'仅显示当年有单推王的成员':branch.value||team.value?'任一年归属符合即展示该成员三年记录':'展示三年全部已收录记录';
+  $('output').textContent=rows.length+' 位成员 · '+(rows.length?'按 '+cols.at(-1)+' 年终榜排序，'+hint:'没有匹配记录');
   $('thead').innerHTML='<tr><th>成员</th>'+cols.map(y=>'<th>'+y+' 年单推王</th>').join('')+'</tr>';
   $('tbody').innerHTML=rows.map(g=>'<tr class="'+(g[0].name==='张倩'?'focus':'')+'"><th><a href="explore.html?v=k44note#profile?name='+encodeURIComponent(g[0].name)+'">'+g[0].name+'</a></th>'+cols.map(y=>{
     const r=g.find(x=>x.year===y);
