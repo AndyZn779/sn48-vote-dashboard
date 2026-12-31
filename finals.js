@@ -179,7 +179,7 @@ const zqSupport = (() => {
       <div id="summary"></div>
       <div id="amounts"></div>
       <p class="note">来源：三届官方终榜海报与 XOX48 同年同名成员存档。<b class="dark">暗票差额</b>＝<b class="official">官方计分</b>－<b class="light">明票</b>，占比以官方计分为分母。粉丝已知投入含 2025 年张倩应援会和 2026 年霞姬的已确认暗票，官方总票不重复累加。</p>
-      <p><a style="color:inherit" href="kings.html?v=teamstats">全团单推王 · 三年伯乐贡献对照 →</a></p><details id="board"><summary>成员明细 · 官方总榜</summary>
+      <p><a style="color:inherit" href="kings.html?v=filtertop">全团单推王 · 三年伯乐贡献对照 →</a></p><details id="board"><summary>成员明细 · 官方总榜</summary>
       <div class="tools"><input type="search" placeholder="成员、作品或单推王" aria-label="搜索成员">
       <select id="scope" aria-label="成员范围"><option value="all">全部成员</option><option value="near">张倩前后 5 名内</option><option value="team">Team SII</option></select>
       <select id="order" aria-label="排序"><option value="rank">官方名次</option><option value="dark">暗票从高到低</option><option value="share">暗票占比从高到低</option><option value="light">明票从高到低</option></select></div>

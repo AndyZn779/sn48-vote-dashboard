@@ -10,6 +10,7 @@ main{width:min(1160px,94%);margin:auto;padding:24px 0}
 a,b{color:#10695f}a{text-decoration:none}a:hover{text-decoration:underline}
 header,form{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 header{justify-content:space-between;border-bottom:1px solid #dae1ea;padding-bottom:16px}
+form{margin:12px 0 16px}
 h1{margin:22px 0 0;font-size:28px}
 p,small,output{color:#536478}p{margin:4px 0 16px}
 section{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
@@ -77,11 +78,6 @@ tbody th a{color:inherit}
 <main>
 <header><a href="index.html">← 返回首页</a><a href="dashboard.html">总选仪表盘 →</a></header>
 <h1>全团单推王 · 2024 至 2026</h1>
-<p id="coverage" aria-live="polite"></p>
-<section id="stats"></section>
-<p id="summary"></p>
-<details><summary id="crossTitle"></summary><small>跨成员身份按全团确认，这里只统计所选范围内的记录。悬停或点按昵称可查看完整支持记录。</small><div id="cross"></div></details>
-<p id="zhangExample">张倩的单推王：2024、2025 年为顺顺，2026 年为 <b>霞姬</b>（荷兰正宗新疆大盘姬👛）。据补充确认，霞姬明票 1,999.9 票，暗票 2,236.2 票，合计 <b>4,236.1 票</b>（折合 ¥148,263.50）。当年明票第一仍为顺顺。</p>
 <form role="search">
 <input type="search" aria-label="搜索" placeholder="成员、单推王、作品、队伍或状态">
 <select aria-label="年份"><option value="">三年对照</option><option>2026</option><option>2025</option><option>2024</option></select>
@@ -92,6 +88,11 @@ tbody th a{color:inherit}
 <optgroup id="statusFilters" label="成员状态"><option>未参选</option><option>未入团</option><option>总选后入团</option><option>已退团</option><option>总选中途退团</option><option>暂休</option><option>不再统计</option><option>毕业</option><option>升堂</option></optgroup></select>
 <select aria-label="对比"><option value="">全部对比类型</option><option value="any">至少两年相同</option><option value="repeat">连续两年及以上</option><option value="three">连续三年</option><option value="return">隔年回归</option><option value="multi">已确认跨成员</option></select>
 </form>
+<p id="coverage" aria-live="polite"></p>
+<section id="stats"></section>
+<p id="summary"></p>
+<details><summary id="crossTitle"></summary><small>跨成员身份按全团确认，这里只统计所选范围内的记录。悬停或点按昵称可查看完整支持记录。</small><div id="cross"></div></details>
+<p id="zhangExample">张倩的单推王：2024、2025 年为顺顺，2026 年为 <b>霞姬</b>（荷兰正宗新疆大盘姬👛）。据补充确认，霞姬明票 1,999.9 票，暗票 2,236.2 票，合计 <b>4,236.1 票</b>（折合 ¥148,263.50）。当年明票第一仍为顺顺。</p>
 <output aria-live="polite"></output>
 <table><thead></thead><tbody></tbody></table>
 </main>
