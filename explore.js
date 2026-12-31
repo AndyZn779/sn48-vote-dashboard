@@ -60,6 +60,7 @@ function memberTable(list){
 }
 function profile(){
   const rows=years.map(t=>record(t,name)).filter(Boolean);
+  const memberLight10=sum(rows.map(r=>Math.round(r.light*10)));
   const max=Math.max(...rows.map(r=>r.total??r.light));
   const t=rows.at(-1)?.y||2026;
   panel(select('name','成员',names,name)+link('pk',{names:[name,name==='张倩'?'杨冰怡':'张倩'].join(',')},'成员 PK')+
@@ -70,7 +71,7 @@ function profile(){
     '<h2>得票变化</h2>'+rows.map(r=>bar(r.y+' 年',r.light,max,r.dark||0)).join('')+
     '<p>蓝色为明票，橙色为暗票。官方总票未公布时仅展示明票，缺失项不计为零。</p>'+
     '<h2 id="leaders-title">三年明票贡献前十</h2>'+
-    '<p>悬停或点按昵称，查看各年明票、占比、排名和三年累计。占比按该成员当年明票总数计算。累计包含前十以外的同名记录，同名不代表同一人。</p>'+
+    '<p>悬停或点按昵称，查看各年明票、占比、排名和三年累计。年度占比按成员当年明票计算，累计占比按成员三年明票总数计算。累计包含前十以外的同名记录，同名不代表同一人。</p>'+
     profileLeaders()+'<aside id="rank-tip" role="tooltip" hidden></aside>');
   const nicknames=page.querySelectorAll('.profile-leaders .fan-name');
   const tip=$('#rank-tip');
@@ -89,6 +90,7 @@ function profile(){
     const total10=sum(annual.map(row=>row.votes10));
     tip.innerHTML='<strong>'+esc(nick)+'</strong>'+annual.map(row=>row.html).join('')+
       '<footer>三年累计明票 <b>'+fmt(total10/10)+' 票</b><span class="amount">'+voteAmount(total10)+'</span></footer>'+
+      '<div class="total-share">占成员三年明票（'+fmt(memberLight10/10)+' 票）<span class="share">'+pct(total10,memberLight10)+'</span></div>'+
       '<small>仅统计已收录的同名明票，按每票 35 元折算</small>';
     frame=requestAnimationFrame(()=>{
       if(!anchor.isConnected)return;
