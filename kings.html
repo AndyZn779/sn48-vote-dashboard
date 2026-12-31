@@ -77,11 +77,11 @@ tbody th a{color:inherit}
 <main>
 <header><a href="index.html">← 返回首页</a><a href="dashboard.html">总选仪表盘 →</a></header>
 <h1>全团单推王 · 2024 至 2026</h1>
-<p id="coverage"></p>
+<p id="coverage" aria-live="polite"></p>
 <section id="stats"></section>
 <p id="summary"></p>
-<details><summary id="crossTitle"></summary><small>悬停或点按带虚线的昵称，查看各年投票对象和单推王记录。</small><div id="cross"></div></details>
-<p>张倩的单推王：2024、2025 年为顺顺，2026 年为 <b>霞姬</b>（荷兰正宗新疆大盘姬👛）。据补充确认，霞姬明票 1,999.9 票，暗票 2,236.2 票，合计 <b>4,236.1 票</b>（折合 ¥148,263.50）。当年明票第一仍为顺顺。</p>
+<details><summary id="crossTitle"></summary><small>跨成员身份按全团确认，这里只统计所选范围内的记录。悬停或点按昵称可查看完整支持记录。</small><div id="cross"></div></details>
+<p id="zhangExample">张倩的单推王：2024、2025 年为顺顺，2026 年为 <b>霞姬</b>（荷兰正宗新疆大盘姬👛）。据补充确认，霞姬明票 1,999.9 票，暗票 2,236.2 票，合计 <b>4,236.1 票</b>（折合 ¥148,263.50）。当年明票第一仍为顺顺。</p>
 <form role="search">
 <input type="search" aria-label="搜索" placeholder="成员、单推王、作品、队伍或状态">
 <select aria-label="年份"><option value="">三年对照</option><option>2026</option><option>2025</option><option>2024</option></select>
@@ -109,30 +109,45 @@ const escapeText=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll(
 function fanName(fan,label){
   return '<button type="button" class="fan-name" data-fan="'+fan.codes.split(' ')[0]+'" aria-controls="fan-card" aria-expanded="false">'+escapeText(label)+'</button>';
 }
-$('#crossTitle').textContent='跨成员单推王 · 已确认 '+crossFans.length+' 位 · 涉及 '+new Set([...crossByRecord.keys()].map(r=>r.name)).size+' 位成员 · '+crossByRecord.size+' 条年度记录';
-$('#cross').innerHTML=
-  crossFans.map(fan=>'<div><b><small>'+fan.codes+' · '+fan.memberCount+' 位成员</small>'+fanName(fan,fan.name)+'</b>'+
-    [...Map.groupBy(fan.rows,r=>r.year)].map(([y,rows])=>'<span><span><time>'+y+'</time>'+rows.map(r=>r.name+(kingNote(r)?'（'+kingNote(r)+'）':'')).join('、')+'</span>'+
-      ' <small>'+fanName(fan,[...new Set(rows.map(r=>r.id))].join(' / '))+'</small></span>').join('')+'</div>').join('');
-const three=r=>years.every(y=>same(r,y));
-const returning=r=>members.get(r.name).length===3&&same(r,2024)&&same(r,2026)&&!same(r,2025);
+function sameInTeam(r,y){
+  const other=same(r,y);
+  return other&&inTeam(other)?other:null;
+}
+const three=r=>years.every(y=>sameInTeam(r,y));
+const returning=r=>members.get(r.name).length===3&&members.get(r.name).every(inTeam)&&same(r,2024)&&same(r,2026)&&!same(r,2025);
 const matches={
-  any:r=>years.some(y=>y!==r.year&&same(r,y)),
-  repeat:r=>same(r,r.year-1)||same(r,r.year+1),
+  any:r=>years.some(y=>y!==r.year&&sameInTeam(r,y)),
+  repeat:r=>sameInTeam(r,r.year-1)||sameInTeam(r,r.year+1),
   three,
   return:returning,
   multi:r=>crossByRecord.has(r)
 };
 const groups=[...members.values()];
-const countMembers=fn=>groups.filter(g=>g.some(fn)).length;
-$('#summary').textContent='至少两年有记录的 '+groups.filter(g=>g.length>=2).length+' 位成员中，'+countMembers(matches.any)+' 位至少两年单推王相同，其中 '+countMembers(matches.repeat)+' 位有连续记录，'+countMembers(returning)+' 位隔年回归。隔年回归不计入连任。';
-$('#coverage').textContent='来源：三届前 48 名、SNH48 补充名单及 2024 至 2026 年 BEJ48、GNZ48、CGT48、CKG48 伯乐海报，共 '+members.size+' 位成员、'+kings.length+' 条记录。名次取自成员终榜。连任统计包括海报昵称相同和已确认改名的记录。跨成员统计只计已核对的同一人。';
-$('#stats').innerHTML=years.map(y=>{
-  const rows=kings.filter(r=>r.year===y);
-  const comparable=rows.filter(r=>members.get(r.name).some(x=>x.year===y-1));
-  const count=comparable.filter(r=>same(r,y-1)).length;
-  return '<article>'+y+' 年 · '+rows.length+' 条<b>'+(comparable.length?'连任 '+count+' / '+comparable.length+' · '+(100*count/comparable.length).toFixed(2)+'%':'三年连任 '+rows.filter(three).length+' 位')+'</b>已确认跨成员粉丝当年涉及 '+rows.filter(matches.multi).length+' 位成员</article>';
-}).join('');
+function drawStats(){
+  const records=kings.filter(inTeam);
+  const selected=Map.groupBy(records,r=>r.name);
+  const histories=[...selected.values()];
+  const label=[branchNames[branch.value],team.value&&team.selectedOptions[0].text].filter(Boolean).join(' · ')||'全团';
+  $('#coverage').textContent=label+' · 三年共 '+selected.size+' 位成员、'+records.length+' 条记录。按历年前 48 名及各团补充海报归属统计，名次取自成员终榜。连任只比较相邻两年都在所选范围内的成员，含已确认改名。年份等其他筛选只影响下方名单。';
+  $('#stats').innerHTML=years.map(y=>{
+    const rows=records.filter(r=>r.year===y);
+    const pairs=rows.filter(r=>selected.get(r.name).some(x=>x.year===y-1));
+    const count=pairs.filter(r=>same(r,y-1)).length;
+    const metric=y===years[0]?'三年连任 '+rows.filter(three).length+' 位':
+      pairs.length?'连任 '+count+' / '+pairs.length+' · '+(100*count/pairs.length).toFixed(2)+'%':'连任率 — 暂无可比成员';
+    return '<article>'+y+' 年 · '+rows.length+' 条<b>'+metric+'</b><small>跨成员单推王涉及 '+rows.filter(matches.multi).length+' 位成员</small></article>';
+  }).join('');
+  const countMembers=fn=>histories.filter(g=>g.some(fn)).length;
+  $('#summary').textContent='至少两年有记录的 '+histories.filter(g=>g.length>=2).length+' 位成员中，'+countMembers(matches.any)+' 位至少两年单推王相同，其中 '+countMembers(matches.repeat)+' 位有连续记录，'+countMembers(returning)+' 位隔年回归。隔年回归不计入连任。';
+  const fans=crossFans.map(fan=>({fan,rows:fan.rows.filter(inTeam)})).filter(item=>item.rows.length);
+  const cross=fans.flatMap(item=>item.rows);
+  const uniqueMembers=rows=>new Set(rows.map(r=>r.name)).size;
+  $('#crossTitle').textContent='跨成员单推王 · 已确认 '+fans.length+' 位 · 涉及 '+uniqueMembers(cross)+' 位成员 · '+cross.length+' 条年度记录';
+  $('#cross').innerHTML=fans.map(({fan,rows})=>'<div><b><small>'+fan.codes+' · '+uniqueMembers(rows)+' 位成员</small>'+fanName(fan,fan.name)+'</b>'+
+    [...Map.groupBy(rows,r=>r.year)].map(([y,entries])=>'<span><span><time>'+y+'</time>'+entries.map(r=>r.name+(kingNote(r)?'（'+kingNote(r)+'）':'')).join('、')+'</span>'+
+      ' <small>'+fanName(fan,[...new Set(entries.map(r=>r.id))].join(' / '))+'</small></span>').join('')+'</div>').join('')||'<p>所选范围内暂无已确认的跨成员单推王。</p>';
+  $('#zhangExample').hidden=!selected.has('张倩');
+}
 const [search,year,branch,team,scope,mode]=$('form').elements;
 const branchNames={SNH:'SNH48',GNZ:'GNZ48',BEJ:'BEJ48',CKG:'CKG48',CGT:'CGT48',IDFT:'IDOLS FT'};
 const teamNames={S2:'SII',N2:'NII',H2:'HII',X:'X',G:'G',N3:'NIII',Z:'Z',B:'B',E:'E',C:'C',K:'K',C2:'CII',G2:'GII'};
@@ -160,8 +175,10 @@ function inTeam(r){
   const {group,unit}=affiliations.get(r.team);
   return (!branch.value||group===branch.value)&&(!team.value||unit===team.value);
 }
-branch.oninput=updateTeams;
+branch.oninput=()=>{updateTeams();drawStats()};
+team.oninput=drawStats;
 updateTeams();
+drawStats();
 const statusFilters=$('#statusFilters');
 const comparisonHint=search.placeholder;
 const norm=s=>s.replace(/\s/g,'').toLowerCase();
@@ -195,7 +212,7 @@ function draw(){
   $('tbody').innerHTML=rows.map(g=>'<tr class="'+(g[0].name==='张倩'?'focus':'')+'"><th><a href="explore.html?v=kingright#profile?name='+encodeURIComponent(g[0].name)+'">'+g[0].name+'</a></th>'+cols.map(y=>{
     const r=g.find(x=>x.year===y);
     const fan=crossByRecord.get(r);
-    const prev=r&&same(r,y-1);
+    const prev=r&&inTeam(r)&&sameInTeam(r,y-1);
     return '<td data-year="'+y+'">'+(!r?'<span class="member-status">'+(statuses.get(g[0].name)?.get(y)||'未收录')+'</span>':
       '<b>'+(fan?fanName(fan,r.alias||r.id):escapeText(r.alias||r.id))+'</b>'+(r.alias?'<small>海报：'+escapeText(r.id)+'</small>':'')+
       (kingNote(r)?'<em>'+kingNote(r)+'</em>':'')+
