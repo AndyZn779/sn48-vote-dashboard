@@ -65,7 +65,7 @@ tbody th a{color:inherit}
 <select aria-label="年份"><option value="">三年对照</option><option>2026</option><option>2025</option><option>2024</option></select>
 <select aria-label="范围"><option value="">全部成员</option>
 <optgroup label="单推王名单"><option value="top">入选前 48 名的成员</option><option value="extra">入选补充名单的成员</option></optgroup>
-<optgroup label="成员状态"><option>未参选</option><option>未入团</option><option>总选后入团</option><option>已退团</option><option>总选中途退团</option><option>暂休</option><option>不再统计</option><option>毕业</option><option>升堂</option></optgroup></select>
+<optgroup id="statusFilters" label="成员状态"><option>未参选</option><option>未入团</option><option>总选后入团</option><option>已退团</option><option>总选中途退团</option><option>暂休</option><option>不再统计</option><option>毕业</option><option>升堂</option></optgroup></select>
 <select aria-label="对比"><option value="">全部成员</option><option value="any">至少两年相同</option><option value="repeat">连续两年及以上</option><option value="three">连续三年</option><option value="return">隔年回归</option><option value="multi">已确认跨成员</option></select>
 </form>
 <output aria-live="polite"></output>
@@ -110,14 +110,21 @@ $('#stats').innerHTML=years.map(y=>{
   return '<article>'+y+' 年 · '+rows.length+' 条<b>'+(comparable.length?'连任 '+count+' / '+comparable.length+' · '+(100*count/comparable.length).toFixed(2)+'%':'三年连任 '+rows.filter(three).length+' 位')+'</b>已确认跨成员粉丝当年涉及 '+rows.filter(matches.multi).length+' 位成员</article>';
 }).join('');
 const [search,year,scope,mode]=$('form').elements;
+const statusFilters=$('#statusFilters');
+const comparisonHint=search.placeholder;
 const norm=s=>s.replace(/\s/g,'').toLowerCase();
 function draw(){
+  const single=!!year.value;
+  if(single && statusFilters.contains(scope.selectedOptions[0]))scope.value='';
+  statusFilters.hidden=statusFilters.disabled=single;
+  search.placeholder=single?'成员、单推王、作品或队伍':comparisonHint;
   const cols=years.filter(y=>!year.value||y===+year.value);
   // Select members by scope without dropping their other years from the comparison.
   const query=norm(search.value);
   const rows=groups.filter(g=>{
     const name=g[0].name;
     const records=g.filter(r=>cols.includes(r.year));
+    if(single&&!records.length)return false;
     const labels=cols.map(y=>statuses.get(name)?.get(y)).filter(Boolean);
     if(scope.value==='top'||scope.value==='extra'){
       if(!records.some(r=>(r.rank>0&&r.rank<=48)===(scope.value==='top')))return false;
@@ -129,7 +136,7 @@ function draw(){
   });
   const rank=g=>g.find(r=>r.year===cols.at(-1))?.rank||999;
   rows.sort((a,b)=>rank(a)-rank(b));
-  $('output').textContent=rows.length+' 位成员 · '+(rows.length?'按 '+cols.at(-1)+' 年终榜排序'+(year.value?'':'，展示三年全部已收录记录'):'没有匹配记录');
+  $('output').textContent=rows.length+' 位成员 · '+(rows.length?'按 '+cols.at(-1)+' 年终榜排序'+(single?'，仅显示当年有单推王的成员':'，展示三年全部已收录记录'):'没有匹配记录');
   $('thead').innerHTML='<tr><th>成员</th>'+cols.map(y=>'<th>'+y+' 年单推王</th>').join('')+'</tr>';
   $('tbody').innerHTML=rows.map(g=>'<tr class="'+(g[0].name==='张倩'?'focus':'')+'"><th><a href="explore.html?v=k44note#profile?name='+encodeURIComponent(g[0].name)+'">'+g[0].name+'</a></th>'+cols.map(y=>{
     const r=g.find(x=>x.year===y);
