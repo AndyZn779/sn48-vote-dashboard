@@ -49,7 +49,8 @@ tbody tr{background:white}tbody tr:hover,.focus{background:#e7f6f4}
 #rank-tip footer{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #ffffff60;padding-top:6px}
 #rank-tip footer b{font-size:17px}
 #rank-tip footer .amount{font-weight:bold;color:#ffe39b;font-size:16px}
-#rank-tip .total-share{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:2px 0 4px}
+#rank-tip .total-share,#rank-tip .total-rank{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:2px 0 4px}
+#rank-tip .total-rank b{font-size:16px}
 #rank-tip .total-share .share{font-size:16px;font-weight:bold}
 #rank-tip small{color:#c3d2df;font-size:12px}
 @media(max-width:485px){

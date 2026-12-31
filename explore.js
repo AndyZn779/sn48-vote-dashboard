@@ -71,10 +71,12 @@ function profile(){
     '<h2>得票变化</h2>'+rows.map(r=>bar(r.y+' 年',r.light,max,r.dark||0)).join('')+
     '<p>蓝色为明票，橙色为暗票。官方总票未公布时仅展示明票，缺失项不计为零。</p>'+
     '<h2 id="leaders-title">三年明票贡献前十</h2>'+
-    '<p>悬停或点按昵称，查看各年明票、占比、排名和三年累计。年度占比按成员当年明票计算，累计占比按成员三年明票总数计算。累计包含前十以外的同名记录，同名不代表同一人。</p>'+
+    '<p>悬停或点按昵称，查看各年明票和三年累计。占比按成员同期明票总数计算。累计排名统计该成员全部已收录的非空昵称，按同名明票合计排序，同票并列。同名不代表同一人。</p>'+
     profileLeaders()+'<aside id="rank-tip" role="tooltip" hidden></aside>');
   const nicknames=page.querySelectorAll('.profile-leaders .fan-name');
   const tip=$('#rank-tip');
+  const partial=typeof limitedBoards!=='undefined'&&years.some(t=>limitedBoards[t]?.includes(name));
+  const pending=typeof checkedMembers!=='undefined'&&checkedMembers.includes(name);
   let frame;
   function highlight(anchor){
     const nick=anchor?.textContent;
@@ -88,9 +90,14 @@ function profile(){
     if(!anchor)return;
     const annual=years.map(t=>rankYear(t,nick));
     const total10=sum(annual.map(row=>row.votes10));
+    const standing=typeof cumulativeRanks!=='undefined'&&cumulativeRanks[name]?.[total10];
+    const place=standing?(standing[1]?'并列':'')+'第 '+standing[0]+' 名':'暂不可用';
     tip.innerHTML='<strong>'+esc(nick)+'</strong>'+annual.map(row=>row.html).join('')+
       '<footer>三年累计明票 <b>'+fmt(total10/10)+' 票</b><span class="amount">'+voteAmount(total10)+'</span></footer>'+
       '<div class="total-share">占成员三年明票（'+fmt(memberLight10/10)+' 票）<span class="share">'+pct(total10,memberLight10)+'</span></div>'+
+      '<div class="total-rank">三年累计排名<b>'+place+'</b></div>'+
+      (partial?'<small>部分年度仅收录前 500 名，排名仅供参考</small>':'')+
+      (pending?'<small>部分年度贡献榜总票待核，排名仅供参考</small>':'')+
       '<small>仅统计已收录的同名明票，按每票 35 元折算</small>';
     frame=requestAnimationFrame(()=>{
       if(!anchor.isConnected)return;
