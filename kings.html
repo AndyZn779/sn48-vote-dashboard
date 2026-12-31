@@ -10,7 +10,8 @@ main{width:min(1160px,94%);margin:auto;padding:24px 0}
 a,b{color:#10695f}a{text-decoration:none}a:hover{text-decoration:underline}
 header,form{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 header{justify-content:space-between;border-bottom:1px solid #dae1ea;padding-bottom:16px}
-form{margin:12px 0 16px}
+html{scroll-padding-top:calc(var(--filter-height,0px) + var(--header-height,0px) + 8px)}
+form{position:sticky;top:0;z-index:3;margin:4px 0 8px;padding:8px 0;background:#f5f7fa;border-bottom:1px solid #dae1ea}
 h1{margin:22px 0 0;font-size:28px}
 p,small,output{color:#536478}p{margin:4px 0 16px}
 section{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
@@ -23,13 +24,14 @@ form{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
 input{grid-column:span 3;min-width:0}
 }
 @media(max-width:620px){
-form{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-input,select[aria-label="年份"]{grid-column:1/-1}
+form{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+form input{grid-column:auto}
+form input,form select{font-size:16px;padding:6px}
 }
 output{display:block;margin:12px 0 6px}
 table{border-collapse:separate;border-spacing:0;width:100%;table-layout:fixed;background:white}
 th,td{padding:12px;text-align:left;border-bottom:1px solid #dae1ea;vertical-align:top;overflow-wrap:anywhere}
-thead th{background:#20364b;color:white;position:sticky;top:0}
+thead th{background:#20364b;color:white;position:sticky;top:var(--filter-height,0px);z-index:2}
 th:first-child{width:15%}
 thead th:not(:first-child),td{text-align:right}
 @media(min-width:721px){table.single-year th:first-child{width:28%}}
@@ -150,6 +152,14 @@ function drawStats(){
   $('#zhangExample').hidden=!selected.has('张倩');
 }
 const [search,year,branch,team,scope,mode]=$('form').elements;
+// The filter bar wraps at narrow widths and the header is hidden on mobile.
+const stickySizes=new ResizeObserver(()=>{
+  const root=document.documentElement.style;
+  root.setProperty('--filter-height',$('form').offsetHeight+'px');
+  root.setProperty('--header-height',$('thead').offsetHeight+'px');
+});
+stickySizes.observe($('form'));
+stickySizes.observe($('thead'));
 const branchNames={SNH:'SNH48',GNZ:'GNZ48',BEJ:'BEJ48',CKG:'CKG48',CGT:'CGT48',IDFT:'IDOLS FT'};
 const teamNames={S2:'SII',N2:'NII',H2:'HII',X:'X',G:'G',N3:'NIII',Z:'Z',B:'B',E:'E',C:'C',K:'K',C2:'CII',G2:'GII'};
 // Keep printed team strings intact. YBS and 预备生 share one filter.
