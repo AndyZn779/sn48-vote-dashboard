@@ -22,6 +22,7 @@ table{border-collapse:separate;border-spacing:0;width:100%;table-layout:fixed;ba
 th,td{padding:12px;text-align:left;border-bottom:1px solid #dae1ea;vertical-align:top;overflow-wrap:anywhere}
 thead th{background:#20364b;color:white;position:sticky;top:0}
 th:first-child{width:15%}
+@media(min-width:721px){table.single-year th:first-child{width:28%}}
 small{display:block;font-size:13px}
 .member-status{color:#565795;font-weight:bold;text-wrap:balance}
 tr:hover,tr.focus{background:#eef9f6}
@@ -40,6 +41,9 @@ section{grid-template-columns:1fr;gap:4px}article{padding:7px 10px}article b{dis
 thead{display:none}tr{display:block;border-bottom:6px solid #f5f7fa}td,tbody th:first-child{display:block;width:100%;padding:8px 12px}
 tbody th{background:#20364b;color:white}td:before{content:attr(data-year);float:left;width:52px;color:#536478}td>*{margin-left:52px;display:block}select{flex:auto}
 tbody th a{color:inherit}
+.single-year td{padding-block:12px;--year-width:clamp(64px,19vw,84px)}
+.single-year td:before{width:var(--year-width)}
+.single-year td>*{margin-left:var(--year-width)}
 }
 .fan-name{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0;text-align:left;overflow-wrap:anywhere;text-decoration:underline dotted;text-underline-offset:4px}
 .fan-name:hover,.fan-name[aria-expanded=true]{color:#a03a59}
@@ -115,6 +119,7 @@ const comparisonHint=search.placeholder;
 const norm=s=>s.replace(/\s/g,'').toLowerCase();
 function draw(){
   const single=!!year.value;
+  $('table').classList.toggle('single-year',single);
   if(single && statusFilters.contains(scope.selectedOptions[0]))scope.value='';
   statusFilters.hidden=statusFilters.disabled=single;
   search.placeholder=single?'成员、单推王、作品或队伍':comparisonHint;
