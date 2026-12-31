@@ -71,7 +71,9 @@ function profile(){
     '<h2>得票变化</h2>'+rows.map(r=>bar(r.y+' 年',r.light,max,r.dark||0)).join('')+
     '<p>蓝色为明票，橙色为暗票。官方总票未公布时仅展示明票，缺失项不计为零。</p>'+
     '<h2 id="leaders-title">三年明票贡献前十</h2>'+
-    '<p>悬停或点按昵称，查看各年明票和三年累计。占比按成员同期明票总数计算。累计排名统计该成员全部已收录的非空昵称，按同名明票合计排序，同票并列。同名不代表同一人。</p>'+
+    (name==='张倩'
+      ?'<p>年度榜保留原昵称和名次。悬停或点按昵称，按已确认的 25 组更名关系查看明票合计和累计排名。占比按张倩同期明票总数计算。</p>'
+      :'<p>悬停或点按昵称，查看各年明票和三年累计。占比按成员同期明票总数计算。累计排名统计该成员全部已收录的非空昵称，按同名明票合计排序，同票并列。同名不代表同一人。</p>')+
     profileLeaders()+'<aside id="rank-tip" role="tooltip" hidden></aside>');
   const nicknames=page.querySelectorAll('.profile-leaders .fan-name');
   const tip=$('#rank-tip');
@@ -79,9 +81,9 @@ function profile(){
   const pending=typeof checkedMembers!=='undefined'&&checkedMembers.includes(name);
   let frame;
   function highlight(anchor){
-    const nick=anchor?.textContent;
+    const nick=profileFan(anchor?.textContent);
     for(const button of nicknames){
-      button.closest('td').classList.toggle('same-nick',button.textContent===nick);
+      button.closest('td').classList.toggle('same-nick',profileFan(button.textContent)===nick);
       if(button===anchor)button.setAttribute('aria-describedby','rank-tip');
       else button.removeAttribute('aria-describedby');
     }
@@ -98,7 +100,7 @@ function profile(){
       '<div class="total-rank">三年累计排名<b>'+place+'</b></div>'+
       (partial?'<small>部分年度仅收录前 500 名，排名仅供参考</small>':'')+
       (pending?'<small>部分年度贡献榜总票待核，排名仅供参考</small>':'')+
-      '<small>仅统计已收录的同名明票，按每票 35 元折算</small>';
+      (name==='张倩'?'<small>按已确认的更名关系归并明票，每票折合 35 元</small>':'<small>仅统计已收录的同名明票，按每票 35 元折算</small>');
     frame=requestAnimationFrame(()=>{
       if(!anchor.isConnected)return;
       const rect=anchor.closest('td').getBoundingClientRect();
@@ -123,27 +125,36 @@ function profile(){
   }
 }
 const profileTop=t=>t===2026?fanLeaders[name]:profileHistory[t]?.[name];
+function profileFan(nick){
+  return name==='张倩'&&typeof zqProfileAliases!=='undefined'?(zqProfileAliases.get(nick)??nick):nick;
+}
 const yuanFormat=new Intl.NumberFormat('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2});
 const voteAmount=votes10=>'¥'+yuanFormat.format(votes10*35/10);
 function rankYear(t,nick){
   const matches=[];
-  (profileTop(t)||[]).forEach(([n,v],i)=>{if(n===nick)matches.push([i+1,v])});
+  (profileTop(t)||[]).forEach(([n,v],i)=>{if(profileFan(n)===nick)matches.push([i+1,v,n])});
   const available=typeof profileRanks!=='undefined';
-  for(const [year,pos,rank,v] of available?profileRanks[name]?.[t]||[]:[]){
-    if(profileTop(year)?.[pos-1]?.[0]===nick)matches.push([rank,v]);
+  for(const [year,pos,rank,v,original] of available?profileRanks[name]?.[t]||[]:[]){
+    const source=profileTop(year)?.[pos-1]?.[0];
+    if(profileFan(source)===nick)matches.push([rank,v,original??source]);
   }
+  const votes10=sum(matches.map(([,v])=>Math.round(v*10)));
   let detail;
   if(matches.length){
     const light=record(t,name)?.light;
-    detail=matches.map(([pos,v])=>'<div><b>'+fmt(v)+' 票</b><span class="share">'+pct(v,light)+'</span><span>第 '+pos+' 名</span></div>').join('');
+    detail=matches.map(([pos,v,raw])=>
+      (name==='张倩'?'<small class="original-nick">'+esc(raw)+'</small>':'')+
+      '<div><b>'+fmt(v)+' 票</b><span class="share">'+pct(v,light)+'</span><span>第 '+pos+' 名</span></div>').join('');
+    if(name==='张倩'&&matches.length>1){
+      detail+='<div class="year-sum"><b>'+fmt(votes10/10)+' 票</b><span class="share">'+pct(votes10/10,light)+'</span><span>合计</span></div>';
+    }
   }else if(!record(t,name)){
     detail=esc(statuses.get(name)?.get(t)||'暂无该年度明票榜');
   }else if(!available){
     detail='前十以外的明细未加载';
   }else{
-    detail=limitedBoards[t]?.includes(name)?'仅收录前 500 名，未查到同名记录':'未查到同名记录';
+    detail=name==='张倩'?'未查到对应明票':limitedBoards[t]?.includes(name)?'仅收录前 500 名，未查到同名记录':'未查到同名记录';
   }
-  const votes10=sum(matches.map(([,v])=>Math.round(v*10)));
   const amount=matches.length?'<span class="amount">'+voteAmount(votes10)+'</span>':'';
   return {html:'<section><span>'+t+' 年</span><div>'+detail+'</div>'+amount+'</section>',votes10};
 }

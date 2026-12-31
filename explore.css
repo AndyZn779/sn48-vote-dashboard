@@ -53,6 +53,8 @@ tbody tr{background:white}tbody tr:hover,.focus{background:#e7f6f4}
 #rank-tip .total-rank b{font-size:16px}
 #rank-tip .total-share .share{font-size:16px;font-weight:bold}
 #rank-tip small{color:#c3d2df;font-size:12px}
+#rank-tip .original-nick{white-space:pre-wrap;overflow-wrap:anywhere}
+#rank-tip .year-sum{border-top:1px dashed #ffffff50;margin-top:3px;padding-top:3px}
 @media(max-width:485px){
   #rank-tip section{grid-template-columns:60px 1fr}
   #rank-tip .amount{grid-column:2}
