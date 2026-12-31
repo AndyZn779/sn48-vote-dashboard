@@ -70,16 +70,33 @@ function profile(){
     '<h2>得票变化</h2>'+rows.map(r=>bar(r.y+' 年',r.light,max,r.dark||0)).join('')+
     '<p>蓝色为明票，橙色为暗票。官方总票未公布时仅展示明票，缺失项不计为零。</p>'+
     '<h2 id="leaders-title">三年明票贡献前十</h2>'+
-    '<p>悬停或点按昵称，高亮三年榜单中的同名记录。同名不代表同一人。占比按该成员当年明票总数计算。</p>'+
-    profileLeaders());
+    '<p>悬停或点按昵称，查看三年同名记录的票数和排名，含前十以外的记录。同名不代表同一人。占比按该成员当年明票总数计算。</p>'+
+    profileLeaders()+'<aside id="rank-tip" role="tooltip" hidden></aside>');
   const nicknames=page.querySelectorAll('.profile-leaders .fan-name');
-  function highlight(nick){
+  const tip=$('#rank-tip');
+  let frame;
+  function highlight(anchor){
+    const nick=anchor?.textContent;
     for(const button of nicknames){
       button.closest('td').classList.toggle('same-nick',button.textContent===nick);
+      if(button===anchor)button.setAttribute('aria-describedby','rank-tip');
+      else button.removeAttribute('aria-describedby');
     }
+    cancelAnimationFrame(frame);
+    tip.hidden=!anchor;
+    if(!anchor)return;
+    tip.innerHTML='<strong>'+esc(nick)+'</strong>'+years.map(t=>rankYear(t,nick)).join('');
+    frame=requestAnimationFrame(()=>{
+      if(!anchor.isConnected)return;
+      const rect=anchor.closest('td').getBoundingClientRect();
+      const x=Math.max(8,Math.min(document.documentElement.clientWidth-tip.offsetWidth-8,rect.left+rect.width/2-tip.offsetWidth/2));
+      const y=rect.bottom+tip.offsetHeight+16<=innerHeight?rect.bottom+8:rect.top-tip.offsetHeight-8;
+      tip.style.left=scrollX+x+'px';
+      tip.style.top=scrollY+Math.max(8,y)+'px';
+    });
   }
   for(const button of nicknames){
-    const show=()=>highlight(button.textContent);
+    const show=()=>highlight(button);
     button.onpointerenter=e=>{if(e.pointerType==='mouse')show()};
     button.onpointerleave=e=>{if(e.pointerType==='mouse')highlight()};
     button.onfocus=()=>{if(button.matches(':focus-visible'))show()};
@@ -92,12 +109,32 @@ function profile(){
     button.onkeydown=e=>{if(e.key==='Escape')highlight()};
   }
 }
+const profileTop=t=>t===2026?fanLeaders[name]:profileHistory[t]?.[name];
+function rankYear(t,nick){
+  const matches=[];
+  (profileTop(t)||[]).forEach(([n,v],i)=>{if(n===nick)matches.push([i+1,v])});
+  const available=typeof profileRanks!=='undefined';
+  for(const [year,pos,rank,v] of available?profileRanks[name]?.[t]||[]:[]){
+    if(profileTop(year)?.[pos-1]?.[0]===nick)matches.push([rank,v]);
+  }
+  let detail;
+  if(matches.length){
+    detail=matches.map(([pos,v])=>'<div><b>'+fmt(v)+' 票</b><span>第 '+pos+' 名</span></div>').join('');
+  }else if(!record(t,name)){
+    detail=esc(statuses.get(name)?.get(t)||'暂无该年度明票榜');
+  }else if(!available){
+    detail='前十以外的明细未加载';
+  }else{
+    detail=limitedBoards[t]?.includes(name)?'仅收录前 500 名，未查到同名记录':'未查到同名记录';
+  }
+  return '<section><span>'+t+' 年</span><div>'+detail+'</div></section>';
+}
 function profileLeaders(){
   const columns=years.map(t=>{
     const r=record(t,name);
     if(!r)return {t,note:statuses.get(name)?.get(t)||'暂无该年度明票榜记录'};
     if(!r.light)return {t,note:'当年明票为 0 票，无正票贡献记录。'};
-    const data=t===2026?fanLeaders[name]:profileHistory[t]?.[name];
+    const data=profileTop(t);
     return data?.length?{t,r,data:data.slice(0,10)}:{t,note:'暂无可核对的个人贡献明细'};
   });
   const count=Math.max(1,...columns.map(c=>c.data?.length||0));
