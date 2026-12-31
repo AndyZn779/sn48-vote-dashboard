@@ -69,7 +69,19 @@ function profile(){
     (name==='张倩'?'<p>张倩的单推王：2024、2025 年为顺顺，2026 年为 <b>霞姬</b>（荷兰正宗新疆大盘姬👛）。据补充确认，霞姬明票 1,999.9 票，暗票 2,236.2 票，合计 <b>4,236.1 票</b>（折合 ¥148,263.50）。当年明票第一仍为顺顺。</p>':'')+
     '<h2>得票变化</h2>'+rows.map(r=>bar(r.y+' 年',r.light,max,r.dark||0)).join('')+
     '<p>蓝色为明票，橙色为暗票。官方总票未公布时仅展示明票，缺失项不计为零。</p>'+
-    rows.filter(r=>support(r.y,name)).map(r=>'<h2>'+r.y+' 年 · 明票贡献前十</h2>'+leaders(r)+link('fans',{year:r.y,name},'查看大粉依赖度')).join(''));
+    '<p>明票前十按各年原榜顺序展示，保留当年昵称，不合并改名或同名账号。占比按该成员当年明票总数计算。</p>'+
+    years.map(profileLeaders).join(''));
+}
+function profileLeaders(t){
+  const r=record(t,name);
+  const data=t===2026?fanLeaders[name]:profileHistory[t]?.[name];
+  const title='<h2>'+t+' 年 · 明票贡献前十</h2>';
+  if(!r)return title+'<p>'+esc(statuses.get(name)?.get(t)||'暂无该年度明票榜记录')+'</p>';
+  if(!r.light)return title+'<p>当年明票为 0 票，无正票贡献记录。</p>';
+  if(!data?.length)return title+'<p>该年度暂无可核对的个人贡献明细。</p>';
+  return title+(data.length<10?'<p>当年有明票贡献的账号共 '+data.length+' 个，已全部列出。</p>':'')+
+    '<div class="profile-leaders">'+leaders(r,data)+'</div>'+
+    (support(t,name)?link('fans',{year:t,name},'查看大粉依赖度'):'');
 }
 function pk(){
   const picks=[...new Set(val('names','张倩,杨冰怡').split(',').filter(n=>names.includes(n)))].slice(0,5);
@@ -113,8 +125,7 @@ function change(){
     table('成员|判定|上年票数|当年票数|票数变化|终榜升降|上年单推王|当年单推王',list.filter(o=>mode==='全部'||mode===o.group).sort((a,b)=>(b.delta??-Infinity)-(a.delta??-Infinity)).map(({p,r,group,delta})=>
       [person(r.name),group,fmt(p[metric]),fmt(r[metric]),diff(delta),diff(p.rank&&r.rank?p.rank-r.rank:null),kingText(p.king),kingText(r.king)]),[],[6,7]));
 }
-function leaders(r){
-  const data=support(r.y,r.name);
+function leaders(r,data=support(r.y,r.name)){
   return data?table('明票榜|粉丝昵称|贡献票数|占成员明票',data.slice(0,10).map(([n,v],i)=>[i+1,esc(n),fmt(v),pct(v,r.light)]),[1]):'<p>该年度暂无可核对的个人贡献明细。</p>';
 }
 function removed(r,num){
