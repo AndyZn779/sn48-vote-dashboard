@@ -30,38 +30,48 @@ table{border-collapse:separate;border-spacing:0;width:100%;table-layout:fixed;ba
 th,td{padding:12px;text-align:left;border-bottom:1px solid #dae1ea;vertical-align:top;overflow-wrap:anywhere}
 thead th{background:#20364b;color:white;position:sticky;top:0}
 th:first-child{width:15%}
+thead th:not(:first-child),td{text-align:right}
 @media(min-width:721px){table.single-year th:first-child{width:28%}}
+@media(min-width:900px){
+  .single-year td{display:grid;grid-template-columns:1fr 1fr;column-gap:20px}
+  .single-year td>*{grid-column:2}
+  .single-year td .work{grid-column:1;grid-row:1/span 2;text-align:left}
+}
 small{display:block;font-size:13px}
 .member-status{color:#565795;font-weight:bold;text-wrap:balance}
 tr:hover,tr.focus{background:#eef9f6}
 em{font-style:normal;color:#a03a59;font-size:13px;display:block}
 #cross{border-block:1px solid #dce3eb;margin-bottom:18px;padding:12px 0}
 details{margin-bottom:16px;background:white;border-radius:7px;padding:0 14px}summary{cursor:pointer;color:#10695f;font-weight:bold;padding:12px 0}
-#cross div{display:grid;grid-template-columns:180px 1fr;gap:4px 16px;padding:6px 0}
-#cross span{grid-column:2;overflow-wrap:anywhere}
+#cross div{padding:10px 0}
+#cross div>span,#cross b{display:flex;justify-content:space-between;align-items:baseline;gap:4px 16px;overflow-wrap:anywhere}
+#cross div>span{margin-top:4px}
+#cross span small,#cross b button{max-width:50%;text-align:right}
+#cross b small{font-weight:400}
+#cross div+div{border-top:1px solid #e1e7ef}
 #cross time{color:#536478;margin-right:12px}
-#cross small{display:inline}
-#cross b{grid-column:1;overflow-wrap:anywhere}#cross div+div{border-top:1px solid #e1e7ef}
-#cross b small{display:block;font-weight:400}
-@media(max-width:720px){#cross div{display:block}#cross span,#cross span small{display:block}}
+@media(max-width:720px){#cross div>span{display:block}#cross span small{max-width:none}}
 @media(max-width:720px){
 section{grid-template-columns:1fr;gap:4px}article{padding:7px 10px}article b{display:inline;font-size:16px;margin-left:8px}
 thead{display:none}tr{display:block;border-bottom:6px solid #f5f7fa}td,tbody th:first-child{display:block;width:100%;padding:8px 12px}
-tbody th{background:#20364b;color:white}td:before{content:attr(data-year);float:left;width:52px;color:#536478}td>*{margin-left:52px;display:block}select{flex:auto}
+tbody th{background:#20364b;color:white}td:before{content:attr(data-year);float:left;text-align:left;width:52px;color:#536478}td>*{margin-left:52px;display:block}select{flex:auto}
 tbody th a{color:inherit}
 .single-year td{padding-block:12px;--year-width:clamp(64px,19vw,84px)}
 .single-year td:before{width:var(--year-width)}
 .single-year td>*{margin-left:var(--year-width)}
 }
-.fan-name{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0;text-align:left;overflow-wrap:anywhere;text-decoration:underline dotted;text-underline-offset:4px}
+.fan-name{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0;text-align:right;max-width:100%;overflow-wrap:anywhere;text-decoration:underline dotted;text-underline-offset:4px}
 .fan-name:hover,.fan-name[aria-expanded=true]{color:#a03a59}
 #fan-card{position:fixed;z-index:10;width:min(470px,calc(100vw - 24px));max-height:75dvh;overflow:auto;overscroll-behavior:contain;background:white;border:1px solid #c8dcd9;border-radius:14px;box-shadow:0 12px 42px #10283b30;padding:16px;overflow-wrap:anywhere}
 #fan-card strong{font-size:17px;color:#10695f}
-#fan-card button{float:right;background:#eff5f5;border:none;border-radius:50%;width:30px;height:30px;font-size:19px;color:#30465c;cursor:pointer}
+#fan-card button{float:left;background:#eff5f5;border:none;border-radius:50%;width:30px;height:30px;font-size:19px;color:#30465c;cursor:pointer}
+#fan-card strong{display:block;text-align:right;margin-left:38px;min-height:30px}
 #fan-card dl{margin:10px 0;border-top:1px solid #e0e9ed;padding-top:8px;display:grid;grid-template-columns:7em 1fr;gap:5px}
 #fan-card dt{grid-column:1;color:#536478;font-size:13px}
 #fan-card dd{margin:0;font-size:14px}
-#fan-card .year{grid-column:1/-1;font-weight:bold;color:#172339;font-size:14px}
+#fan-card .year{grid-column:1/-1;font-weight:bold;color:#172339;font-size:14px;text-align:right}
+#fan-card .year time{float:left;margin-right:12px}
+#fan-card .alias{text-align:right}
 #fan-card .king{color:#9c3456;font-weight:bold}
 </style>
 <main>
@@ -101,8 +111,8 @@ function fanName(fan,label){
 }
 $('#crossTitle').textContent='跨成员单推王 · 已确认 '+crossFans.length+' 位 · 涉及 '+new Set([...crossByRecord.keys()].map(r=>r.name)).size+' 位成员 · '+crossByRecord.size+' 条年度记录';
 $('#cross').innerHTML=
-  crossFans.map(fan=>'<div><b>'+fanName(fan,fan.name)+' · '+fan.memberCount+' 位成员<small> '+fan.codes+'</small></b>'+
-    [...Map.groupBy(fan.rows,r=>r.year)].map(([y,rows])=>'<span><time>'+y+'</time>'+rows.map(r=>r.name+(kingNote(r)?'（'+kingNote(r)+'）':'')).join('、')+
+  crossFans.map(fan=>'<div><b><small>'+fan.codes+' · '+fan.memberCount+' 位成员</small>'+fanName(fan,fan.name)+'</b>'+
+    [...Map.groupBy(fan.rows,r=>r.year)].map(([y,rows])=>'<span><span><time>'+y+'</time>'+rows.map(r=>r.name+(kingNote(r)?'（'+kingNote(r)+'）':'')).join('、')+'</span>'+
       ' <small>'+fanName(fan,[...new Set(rows.map(r=>r.id))].join(' / '))+'</small></span>').join('')+'</div>').join('');
 const three=r=>years.every(y=>same(r,y));
 const returning=r=>members.get(r.name).length===3&&same(r,2024)&&same(r,2026)&&!same(r,2025);
@@ -182,23 +192,23 @@ function draw(){
   const hint=single?'仅显示当年有单推王的成员':branch.value||team.value?'任一年归属符合即展示该成员三年记录':'展示三年全部已收录记录';
   $('output').textContent=rows.length+' 位成员 · '+(rows.length?'按 '+cols.at(-1)+' 年终榜排序，'+hint:'没有匹配记录');
   $('thead').innerHTML='<tr><th>成员</th>'+cols.map(y=>'<th>'+y+' 年单推王</th>').join('')+'</tr>';
-  $('tbody').innerHTML=rows.map(g=>'<tr class="'+(g[0].name==='张倩'?'focus':'')+'"><th><a href="explore.html?v=k44note#profile?name='+encodeURIComponent(g[0].name)+'">'+g[0].name+'</a></th>'+cols.map(y=>{
+  $('tbody').innerHTML=rows.map(g=>'<tr class="'+(g[0].name==='张倩'?'focus':'')+'"><th><a href="explore.html?v=kingright#profile?name='+encodeURIComponent(g[0].name)+'">'+g[0].name+'</a></th>'+cols.map(y=>{
     const r=g.find(x=>x.year===y);
     const fan=crossByRecord.get(r);
     const prev=r&&same(r,y-1);
     return '<td data-year="'+y+'">'+(!r?'<span class="member-status">'+(statuses.get(g[0].name)?.get(y)||'未收录')+'</span>':
       '<b>'+(fan?fanName(fan,r.alias||r.id):escapeText(r.alias||r.id))+'</b>'+(r.alias?'<small>海报：'+escapeText(r.id)+'</small>':'')+
       (kingNote(r)?'<em>'+kingNote(r)+'</em>':'')+
-      (r.rank?'<small>终榜 #'+r.rank+' · 成员总票 '+(r.total==null?'未公布':r.total.toLocaleString('zh-CN',{minimumFractionDigits:1}))+'</small>':'')+
-      '<small>'+r.team+' · '+r.song+'</small>'+
+      '<div class="work">'+(r.rank?'<small>终榜 #'+r.rank+' · 成员总票 '+(r.total==null?'未公布':r.total.toLocaleString('zh-CN',{minimumFractionDigits:1}))+'</small>':'')+
+      '<small>'+r.team+' · '+escapeText(r.song)+'</small></div>'+
       (prev?'<em>'+(prev.id!==r.id?'已确认同一人 · '+(y-1)+' 年：'+escapeText(prev.id):year.value?(y-1)+' 年同名：'+escapeText(prev.id):'与上年同名')+'</em>':'')+
       (y===2026&&returning(r)?'<em>隔年回归 · 与 2024 年的 '+escapeText(same(r,2024).id)+' 为同一人</em>':'')+
-      (fan?'<em>跨成员 · '+fanName(fan,fan.name)+'（'+fan.memberCount+' 位成员）</em>':''))+'</td>';
+      (fan?'<em>跨成员（'+fan.memberCount+' 位成员） · '+fanName(fan,fan.name)+'</em>':''))+'</td>';
   }).join('')+'</tr>').join('');
 }
 $('form').oninput=draw;
 $('form').onsubmit=e=>e.preventDefault();
 draw();
 </script>
-<script src="fan-card.js?v=k21note"></script>
+<script src="fan-card.js?v=kingright"></script>
 </html>

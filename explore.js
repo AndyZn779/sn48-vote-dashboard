@@ -13,10 +13,10 @@ const link=(view,params,label)=>'<a href="#'+view+'?'+esc(new URLSearchParams(pa
 const person=n=>link('profile',{name:n},n);
 const metrics=items=>'<div class="metrics">'+items.map(([k,v])=>'<div>'+k+'<b>'+v+'</b></div>').join('')+'</div>';
 const cell=s=>'<span>'+esc(s||'—')+'</span>';
-function table(headers,rows,wrap=[]){
+function table(headers,rows,wrap=[],rightWrap=[]){
   if(!rows.length)return '<p>没有匹配记录</p>';
-  return '<div class="scroll"><table><thead><tr>'+headers.split('|').map((h,i)=>'<th'+(wrap.includes(i)?' class="left"':'')+'>'+h+'</th>').join('')+'</tr></thead><tbody>'+
-    rows.map(row=>'<tr>'+row.map((v,i)=>'<td'+(wrap.includes(i)?' class="wrap"':'')+'>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+  return '<div class="scroll"><table><thead><tr>'+headers.split('|').map((h,i)=>'<th'+(wrap.includes(i)&&!rightWrap.includes(i)?' class="left"':'')+'>'+h+'</th>').join('')+'</tr></thead><tbody>'+
+    rows.map(row=>'<tr>'+row.map((v,i)=>'<td'+(rightWrap.includes(i)?' class="wrap supporter"':wrap.includes(i)?' class="wrap"':'')+'>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
 }
 function options(arr,selected){
   return arr.map(x=>{const [v,t]=Array.isArray(x)?x:[x,x];return '<option value="'+esc(v)+'"'+(String(selected)===String(v)?' selected':'')+'>'+esc(t)+'</option>'}).join('');
@@ -52,11 +52,11 @@ function panel(controls,html){
   page.innerHTML='<h1>'+esc(views[view]||'全站搜索')+'</h1><div class="tools">'+controls+'</div>'+html;
 }
 function memberTable(list){
-  return table('成员|年份|队伍 / 状态|终榜|官方总票|明票排名|明票|暗票|单推王|作品',list.map(([n,t])=>{
+  return table('成员|年份|队伍 / 状态|终榜|官方总票|明票排名|明票|暗票|作品|单推王',list.map(([n,t])=>{
     const r=record(t,n),k=members.get(n)?.find(x=>x.year===t);
     const state=statuses.get(n)?.get(t);
-    return [person(n),t,esc(state||r?.team||k?.team||'无记录'),rank(r?.rank),fmt(r?.total),rank(r?.original),fmt(r?.light),fmt(r?.dark),kingText(k),esc(k?.song||'—')];
-  }),[8,9]);
+    return [person(n),t,esc(state||r?.team||k?.team||'无记录'),rank(r?.rank),fmt(r?.total),rank(r?.original),fmt(r?.light),fmt(r?.dark),esc(k?.song||'—'),kingText(k)];
+  }),[8],[9]);
 }
 function profile(){
   const rows=years.map(t=>record(t,name)).filter(Boolean);
@@ -109,8 +109,8 @@ function change(){
   });
   panel(select('year','区间',[[2025,'2024 → 2025'],[2026,'2025 → 2026']],t)+select('metric','票数',[['total','官方总票'],['light','明票']],metric)+select('group','单推王',['全部','连任','更换'],mode),
     metrics(stats)+'<p>只比较相邻两年均有单推王记录的成员。已确认改名计连任，其余不同昵称按更换统计。平均值排除缺票数者，变化不代表因果关系。</p>'+
-    table('成员|判定|上年单推王|当年单推王|上年票数|当年票数|票数变化|终榜升降',list.filter(o=>mode==='全部'||mode===o.group).sort((a,b)=>(b.delta??-Infinity)-(a.delta??-Infinity)).map(({p,r,group,delta})=>
-      [person(r.name),group,kingText(p.king),kingText(r.king),fmt(p[metric]),fmt(r[metric]),diff(delta),diff(p.rank&&r.rank?p.rank-r.rank:null)]),[2,3]));
+    table('成员|判定|上年票数|当年票数|票数变化|终榜升降|上年单推王|当年单推王',list.filter(o=>mode==='全部'||mode===o.group).sort((a,b)=>(b.delta??-Infinity)-(a.delta??-Infinity)).map(({p,r,group,delta})=>
+      [person(r.name),group,fmt(p[metric]),fmt(r[metric]),diff(delta),diff(p.rank&&r.rank?p.rank-r.rank:null),kingText(p.king),kingText(r.king)]),[],[6,7]));
 }
 function leaders(r){
   const data=support(r.y,r.name);
@@ -246,7 +246,7 @@ function search(){
   const hits=[...Object.entries(views).filter(([,s])=>hit(s)).map(([v,s])=>link(v,{},s)),...Object.entries(pages).filter(([,s])=>hit(s)).map(([v,s])=>'<a href="'+v+'.html">'+s+'</a>')];
   panel('',(hits.length?'<div class="tools">'+hits.join('')+'</div>':'')+
     '<h2>成员 · '+found.length+'</h2><div class="tools">'+found.map(person).join('')+'</div>'+
-    '<h2>单推王与作品 · '+works.length+'</h2>'+table('成员|年份|单推王|作品|队伍',works.map(k=>[person(k.name),k.year,kingText(k),esc(k.song),esc(k.team)]),[2,3])+
+    '<h2>单推王与作品 · '+works.length+'</h2>'+table('成员|年份|队伍|作品|单推王',works.map(k=>[person(k.name),k.year,esc(k.team),esc(k.song),kingText(k)]),[3],[4])+
     '<h2>明票头部贡献 · '+fansFound.length+'</h2>'+table('昵称|年份|成员|明票榜|票数',fansFound,[0])+
     '<h2>礼物 · '+giftsFound.length+'</h2>'+table('礼物|粉丝昵称|笔数|成员',giftsFound.map(a=>[a[0].type,link('gifts',{sender:a[0].sender,type:a[0].type,tab:'log'},a[0].sender),a.length,[...new Set(a.map(r=>r.member))].map(membersLink).join('、')]),[1,3]));
 }
