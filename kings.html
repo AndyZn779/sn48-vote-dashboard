@@ -65,7 +65,7 @@ tbody th a{color:inherit}
 <select aria-label="年份"><option value="">三年对照</option><option>2026</option><option>2025</option><option>2024</option></select>
 <select aria-label="范围"><option value="">全部成员</option>
 <optgroup label="单推王名单"><option value="top">入选前 48 名的成员</option><option value="extra">入选补充名单的成员</option></optgroup>
-<optgroup label="成员状态"><option>未参选</option><option>未入团</option><option>已退团</option><option>毕业</option><option>升堂</option></optgroup></select>
+<optgroup label="成员状态"><option>未参选</option><option>未入团</option><option>总选后入团</option><option>已退团</option><option>毕业</option><option>升堂</option></optgroup></select>
 <select aria-label="对比"><option value="">全部成员</option><option value="any">至少两年相同</option><option value="repeat">连续两年及以上</option><option value="three">连续三年</option><option value="return">隔年回归</option><option value="multi">已确认跨成员</option></select>
 </form>
 <output aria-live="polite"></output>
@@ -77,7 +77,7 @@ tbody th a{color:inherit}
 </aside>
 <script src="finals-data.js?v=rank26"></script>
 <script src="kings-data.js?v=k21note"></script>
-<script src="supporters.js?v=k21note"></script>
+<script src="supporters.js?v=join25"></script>
 <script src="cross-targets.js?v=k21note"></script>
 <script>
 const $=s=>document.querySelector(s);
@@ -130,7 +130,7 @@ function draw(){
   rows.sort((a,b)=>rank(a)-rank(b));
   $('output').textContent=rows.length+' 位成员 · '+(rows.length?'按 '+cols.at(-1)+' 年终榜排序'+(year.value?'':'，展示三年全部已收录记录'):'没有匹配记录');
   $('thead').innerHTML='<tr><th>成员</th>'+cols.map(y=>'<th>'+y+' 年单推王</th>').join('')+'</tr>';
-  $('tbody').innerHTML=rows.map(g=>'<tr class="'+(g[0].name==='张倩'?'focus':'')+'"><th><a href="explore.html?v=k21note#profile?name='+encodeURIComponent(g[0].name)+'">'+g[0].name+'</a></th>'+cols.map(y=>{
+  $('tbody').innerHTML=rows.map(g=>'<tr class="'+(g[0].name==='张倩'?'focus':'')+'"><th><a href="explore.html?v=join25#profile?name='+encodeURIComponent(g[0].name)+'">'+g[0].name+'</a></th>'+cols.map(y=>{
     const r=g.find(x=>x.year===y);
     const fan=crossByRecord.get(r);
     const prev=r&&same(r,y-1);
