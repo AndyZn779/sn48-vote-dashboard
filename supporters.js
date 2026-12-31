@@ -10,7 +10,8 @@ function recordStatus(names,years,label){
 }
 recordStatus('蒋夏羽 盛乐 张雷雷 黄紫怡 钟亚男 陈俞希 龚晨美 康楚翊 覃柯蒙 阙佳慧 金泓言 李子忻 杨秋野 王佳琪 朱玥彤 郭依晨 谢珊珊 李嘉怡 王禹诺 郝茹馨',[2024],'未入团');
 recordStatus('沈馨 蒋欣洳 李继醇 曾昕妍 刘思雨 王天娇 葛俊言 张宸 刘诗彤 李婷 黄孟浠 柳雨呈 曹可甜 刘婧阳 徐佳琳 陈嘉仪 应籽言 郑柯炜 钟郭菲杨 丁小凡 韩云伊 何绮多 黄子珊 黄子欣 吉雅楠 李沁洁 刘钇霏 秦箐忆 杨宝君 臧文萱 曾雪婷',[2024,2025],'未入团');
-recordStatus('邓惠恩',[2026],'已退团');
+recordStatus('孔渊',[2024],'未参选');
+recordStatus('孔渊 邓惠恩',[2026],'已退团');
 recordStatus('黄怡慈 陈雨孜 卢天惠 陈蓁蓁 梁娇 林芝 郑照暄 梁乔 冯思佳 孙语姗 尤可莹 梁怀方 王思予 吴睿莎 张羽多 谢珊珊 李嘉怡 王禹诺 郝茹馨',[2026],'已退团');
 recordStatus('王奕 周诗雨 郑丹妮 费沁源 张润 杨若惜 黄恩茹 马玉灵 彭嘉敏 邵雪聪 朱涵佳 张睿婕 郭爽 郝婧怡 张月铭 何阳青青 王依柳 谢天依 左婧媛 陈真允一 卢晨昕 罗颍宸 王紫澍 温冰冰 吴欣怡 夏奕欣 张曼妮 马蕴珊 吴羽霏 庄雅雯',[2025,2026],'已退团');
 recordStatus('袁一琦',[2025,2026],'升堂');
@@ -34,6 +35,9 @@ function same(r,y){
     (x.id===r.id||(confirmed?.includes(r.year)&&confirmed.includes(y))));
 }
 // Cross-member identity requires an explicit member and year, not a nickname match.
+function kingNote(r){
+  return r.year===2025 && r.name==='邓惠恩' && r.id==='notsu' ? '疑似暗票获得单推王' : '';
+}
 const crossFans=[
   {name:'江沪',codes:'K01',entries:[[2025,'陈琳'],[2026,'刘思雨','曾雪婷']]},
   {name:'烟若梦醉',codes:'K02',entries:[[2024,'郑照暄'],[2025,'郑照暄'],[2026,'吴志越']]},

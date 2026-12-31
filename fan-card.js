@@ -18,7 +18,7 @@
     card.querySelector('strong').textContent=fan.name;
     const content=card.querySelector('div');
     content.replaceChildren();
-    for(const [year,...names] of fan.entries){
+    for(const [year] of fan.entries){
       const targets=crossTargets[code][year];
       const group=document.createElement('dl');
       function add(tag,text,cls=''){
@@ -29,7 +29,8 @@
       }
       add('dt',year+' 年 · '+[...new Set(fan.rows.filter(r=>r.year===year).map(r=>r.id))].join(' / '),'year');
       add('dt','担任单推王','king');
-      add('dd',names.join('、'),'king');
+      add('dd',fan.rows.filter(r=>r.year===year).map(r=>
+        r.name+(kingNote(r)?'（'+kingNote(r)+'）':'')).join('、'),'king');
       const alias=voteAliases[year]?.[code];
       if(alias){
         add('dt','已确认明票昵称');
