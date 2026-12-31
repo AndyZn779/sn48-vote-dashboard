@@ -70,8 +70,27 @@ function profile(){
     '<h2>得票变化</h2>'+rows.map(r=>bar(r.y+' 年',r.light,max,r.dark||0)).join('')+
     '<p>蓝色为明票，橙色为暗票。官方总票未公布时仅展示明票，缺失项不计为零。</p>'+
     '<h2 id="leaders-title">三年明票贡献前十</h2>'+
-    '<p>同一行对比各年相同名次，保留当年昵称，不合并账号。占比按该成员当年明票总数计算。</p>'+
+    '<p>悬停或点按昵称，高亮三年榜单中的同名记录。同名不代表同一人。占比按该成员当年明票总数计算。</p>'+
     profileLeaders());
+  const nicknames=page.querySelectorAll('.profile-leaders .fan-name');
+  function highlight(nick){
+    for(const button of nicknames){
+      button.closest('td').classList.toggle('same-nick',button.textContent===nick);
+    }
+  }
+  for(const button of nicknames){
+    const show=()=>highlight(button.textContent);
+    button.onpointerenter=e=>{if(e.pointerType==='mouse')show()};
+    button.onpointerleave=e=>{if(e.pointerType==='mouse')highlight()};
+    button.onfocus=()=>{if(button.matches(':focus-visible'))show()};
+    button.onblur=()=>highlight();
+    button.onclick=e=>{
+      if(e.pointerType==='mouse'||!e.detail)show();
+      else if(button.closest('td').classList.contains('same-nick'))highlight();
+      else show();
+    };
+    button.onkeydown=e=>{if(e.key==='Escape')highlight()};
+  }
 }
 function profileLeaders(){
   const columns=years.map(t=>{
@@ -86,7 +105,7 @@ function profileLeaders(){
     if(note)return i?'':'<td class="note" rowspan="'+count+'">'+esc(note)+'</td>';
     if(!data[i])return '<td class="note">—</td>';
     const [nick,votes]=data[i];
-    return '<td><div class="contribution"><span>'+esc(nick)+'</span><b>'+fmt(votes)+'</b><span>'+pct(votes,r.light)+'</span></div></td>';
+    return '<td><div class="contribution"><button type="button" class="fan-name">'+esc(nick)+'</button><b>'+fmt(votes)+'</b><span>'+pct(votes,r.light)+'</span></div></td>';
   }).join('')+'</tr>');
   return '<table class="profile-leaders" aria-labelledby="leaders-title"><thead><tr><th scope="col">名次</th>'+
     columns.map(({t,data})=>'<th scope="col">'+t+' 年'+(data&&data.length<10?'<small>共 '+data.length+' 个账号</small>':'')+
