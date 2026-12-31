@@ -60,7 +60,9 @@ function same(r,y){
 }
 // Cross-member identity requires an explicit member and year, not a nickname match.
 function kingNote(r){
-  return r.year===2025 && r.name==='邓惠恩' && r.id==='notsu' ? '疑似暗票获得单推王' : '';
+  const k21=r.year===2025 && r.name==='邓惠恩' && r.id==='notsu';
+  const k44=r.year===2024 && r.id==='AppleTreetree' && (r.name==='梅思华'||r.name==='袁艺洁');
+  return k21||k44 ? '疑似暗票获得单推王' : '';
 }
 const crossFans=[
   {name:'江沪',codes:'K01',entries:[[2025,'陈琳'],[2026,'刘思雨','曾雪婷']]},

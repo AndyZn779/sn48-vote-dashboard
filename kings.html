@@ -77,7 +77,7 @@ tbody th a{color:inherit}
 </aside>
 <script src="finals-data.js?v=rank26"></script>
 <script src="kings-data.js?v=four608"></script>
-<script src="supporters.js?v=four608"></script>
+<script src="supporters.js?v=k44note"></script>
 <script src="cross-targets.js?v=four608"></script>
 <script>
 const $=s=>document.querySelector(s);
@@ -131,7 +131,7 @@ function draw(){
   rows.sort((a,b)=>rank(a)-rank(b));
   $('output').textContent=rows.length+' 位成员 · '+(rows.length?'按 '+cols.at(-1)+' 年终榜排序'+(year.value?'':'，展示三年全部已收录记录'):'没有匹配记录');
   $('thead').innerHTML='<tr><th>成员</th>'+cols.map(y=>'<th>'+y+' 年单推王</th>').join('')+'</tr>';
-  $('tbody').innerHTML=rows.map(g=>'<tr class="'+(g[0].name==='张倩'?'focus':'')+'"><th><a href="explore.html?v=four608#profile?name='+encodeURIComponent(g[0].name)+'">'+g[0].name+'</a></th>'+cols.map(y=>{
+  $('tbody').innerHTML=rows.map(g=>'<tr class="'+(g[0].name==='张倩'?'focus':'')+'"><th><a href="explore.html?v=k44note#profile?name='+encodeURIComponent(g[0].name)+'">'+g[0].name+'</a></th>'+cols.map(y=>{
     const r=g.find(x=>x.year===y);
     const fan=crossByRecord.get(r);
     const prev=r&&same(r,y-1);
