@@ -66,6 +66,7 @@ function profile(){
     link('sim',{name,year:t,base:record(t,name)?.total==null?'light':'official'},'模拟加减票')+
     link('gifts',{member:name,tab:'log'},'999 明细'),
     '<h2>'+esc(name)+' · 三年成绩</h2>'+memberTable(years.map(t=>[name,t]))+
+    (name==='张倩'?'<p>张倩的单推王：2024、2025 年为顺顺，2026 年为 <b>霞姬</b>（荷兰正宗新疆大盘姬👛）。据补充确认，霞姬明票 1,999.9 票，暗票 2,236.2 票，合计 <b>4,236.1 票</b>（折合 ¥148,263.50）。当年明票第一仍为顺顺。</p>':'')+
     '<h2>得票变化</h2>'+rows.map(r=>bar(r.y+' 年',r.light,max,r.dark||0)).join('')+
     '<p>蓝色为明票，橙色为暗票。官方总票未公布时仅展示明票，缺失项不计为零。</p>'+
     rows.filter(r=>support(r.y,name)).map(r=>'<h2>'+r.y+' 年 · 明票贡献前十</h2>'+leaders(r)+link('fans',{year:r.y,name},'查看大粉依赖度')).join(''));

@@ -94,7 +94,6 @@ tbody th a{color:inherit}
 <section id="stats"></section>
 <p id="summary"></p>
 <details><summary id="crossTitle"></summary><small>跨成员身份按全团确认，这里只统计所选范围内的记录。悬停或点按昵称可查看完整支持记录。</small><div id="cross"></div></details>
-<p id="zhangExample">张倩的单推王：2024、2025 年为顺顺，2026 年为 <b>霞姬</b>（荷兰正宗新疆大盘姬👛）。据补充确认，霞姬明票 1,999.9 票，暗票 2,236.2 票，合计 <b>4,236.1 票</b>（折合 ¥148,263.50）。当年明票第一仍为顺顺。</p>
 <output aria-live="polite"></output>
 <table><thead></thead><tbody></tbody></table>
 </main>
@@ -149,7 +148,6 @@ function drawStats(){
   $('#cross').innerHTML=fans.map(({fan,rows})=>'<div><b><small>'+fan.codes+' · '+uniqueMembers(rows)+' 位成员</small>'+fanName(fan,fan.name)+'</b>'+
     [...Map.groupBy(rows,r=>r.year)].map(([y,entries])=>'<span><span><time>'+y+'</time>'+entries.map(r=>r.name+(kingNote(r)?'（'+kingNote(r)+'）':'')).join('、')+'</span>'+
       ' <small>'+fanName(fan,[...new Set(entries.map(r=>r.id))].join(' / '))+'</small></span>').join('')+'</div>').join('')||'<p>所选范围内暂无已确认的跨成员单推王。</p>';
-  $('#zhangExample').hidden=!selected.has('张倩');
 }
 const [search,year,branch,team,scope,mode]=$('form').elements;
 // The filter bar wraps at narrow widths and the header is hidden on mobile.
@@ -220,7 +218,7 @@ function draw(){
   const hint=single?'仅显示当年有单推王的成员':branch.value||team.value?'任一年归属符合即展示该成员三年记录':'展示三年全部已收录记录';
   $('output').textContent=rows.length+' 位成员 · '+(rows.length?'按 '+cols.at(-1)+' 年终榜排序，'+hint:'没有匹配记录');
   $('thead').innerHTML='<tr><th>成员</th>'+cols.map(y=>'<th>'+y+' 年单推王</th>').join('')+'</tr>';
-  $('tbody').innerHTML=rows.map(g=>'<tr class="'+(g[0].name==='张倩'?'focus':'')+'"><th><a href="explore.html?v=kingright#profile?name='+encodeURIComponent(g[0].name)+'">'+g[0].name+'</a></th>'+cols.map(y=>{
+  $('tbody').innerHTML=rows.map(g=>'<tr class="'+(g[0].name==='张倩'?'focus':'')+'"><th><a href="explore.html?v=profileNote#profile?name='+encodeURIComponent(g[0].name)+'">'+g[0].name+'</a></th>'+cols.map(y=>{
     const r=g.find(x=>x.year===y);
     const fan=crossByRecord.get(r);
     const prev=r&&inTeam(r)&&sameInTeam(r,y-1);
