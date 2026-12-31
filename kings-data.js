@@ -1,5 +1,7 @@
 // Final-stage 伯乐贡献 posters: year, member, printed nickname, song, team, confirmed short name.
 const kings = [
+  [2024,"邓惠恩","notsu","单向镜面","GNZ/Z"],
+  [2024,"叶溁语","notsu","like a star","GNZ/Z"],
   [2024,"袁一琦","美式1550","绝对领域","SNH/H2"],
   [2024,"王奕","全体柠檬汽水","旗帜","SNH/H2"],
   [2024,"周诗雨","【☂️雨爱同行】蓝色温柔💙","虚构者","SNH/N2"],

@@ -40,7 +40,7 @@ const all=y=>[...scores.get(y).values()];
 const record=(y,n)=>scores.get(y).get(n);
 const full=y=>all(y).filter(r=>r.total!=null).sort((a,b)=>a.rank-b.rank);
 const support=(y,n)=>y===2026?fanLeaders[n]:n==='张倩'?annualVotes[y].top:null;
-const kingText=k=>k?esc(k.alias||k.id)+(k.alias?'<small>'+esc(k.id)+'</small>':''):'—';
+const kingText=k=>k?esc(k.alias||k.id)+(k.alias?'<small>'+esc(k.id)+'</small>':'')+(crossByRecord.has(k)?'<small>跨成员 · '+esc(crossByRecord.get(k).name)+'（'+crossByRecord.get(k).memberCount+' 位成员）</small>':''):'—';
 let params,view,y,name;
 const val=(key,fallback)=>params.get(key)||fallback;
 const yearPicker=()=>select('year','年份',years,y);

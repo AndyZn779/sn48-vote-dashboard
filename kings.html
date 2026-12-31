@@ -27,13 +27,12 @@ small{display:block;font-size:13px}
 tr:hover,tr.focus{background:#eef9f6}
 em{font-style:normal;color:#a03a59;font-size:13px;display:block}
 #cross{border-block:1px solid #dce3eb;margin-bottom:18px;padding:12px 0}
-#cross h2{font-size:18px;margin:0 0 8px}
-#cross h2 small{display:inline;font-weight:400}
+details{margin-bottom:16px;background:white;border-radius:7px;padding:0 14px}summary{cursor:pointer;color:#10695f;font-weight:bold;padding:12px 0}
 #cross div{display:grid;grid-template-columns:180px 1fr;gap:4px 16px;padding:6px 0}
 #cross span{grid-column:2;overflow-wrap:anywhere}
 #cross time{color:#536478;margin-right:12px}
 #cross small{display:inline}
-#cross b{grid-row:span 2}
+#cross b{grid-column:1;overflow-wrap:anywhere}#cross div+div{border-top:1px solid #e1e7ef}
 #cross b small{display:block;font-weight:400}
 @media(max-width:720px){#cross div{display:block}#cross span,#cross span small{display:block}}
 @media(max-width:720px){
@@ -49,7 +48,7 @@ tbody th a{color:inherit}
 <p id="coverage"></p>
 <section id="stats"></section>
 <p id="summary"></p>
-<div id="cross"></div>
+<details><summary id="crossTitle"></summary><div id="cross"></div></details>
 <p>张倩的单推王：2024、2025 年为顺顺，2026 年为 <b>霞姬</b>（荷兰正宗新疆大盘姬👛）。据补充确认，霞姬明票 1,999.9 票，暗票 2,236.2 票，合计 <b>4,236.1 票</b>（折合 ¥148,263.50）。当年明票第一仍为顺顺。</p>
 <form role="search">
 <input type="search" aria-label="搜索" placeholder="成员、单推王、作品、队伍或状态">
@@ -63,11 +62,12 @@ tbody th a{color:inherit}
 <table><thead></thead><tbody></tbody></table>
 </main>
 <script src="finals-data.js?v=rank26"></script>
-<script src="kings-data.js?v=post318"></script>
-<script src="supporters.js"></script>
+<script src="kings-data.js?v=k320-1"></script>
+<script src="supporters.js?v=k320-1"></script>
 <script>
 const $=s=>document.querySelector(s);
-$('#cross').innerHTML='<h2>跨成员单推王 <small>已确认 '+crossFans.length+' 位 · 涉及 '+new Set([...crossByRecord.keys()].map(r=>r.name)).size+' 位成员</small></h2>'+
+$('#crossTitle').textContent='跨成员单推王 · 已确认 '+crossFans.length+' 位 · 涉及 '+new Set([...crossByRecord.keys()].map(r=>r.name)).size+' 位成员 · '+crossByRecord.size+' 条年度记录';
+$('#cross').innerHTML=
   crossFans.map(fan=>'<div><b>'+fan.name+' · '+fan.memberCount+' 位成员<small> '+fan.codes+'</small></b>'+
     [...Map.groupBy(fan.rows,r=>r.year)].map(([y,rows])=>'<span><time>'+y+'</time>'+rows.map(r=>r.name).join('、')+
       ' <small>'+rows[0].id+'</small></span>').join('')+'</div>').join('');
@@ -112,7 +112,7 @@ function draw(){
   rows.sort((a,b)=>rank(a)-rank(b));
   $('output').textContent=rows.length+' 位成员 · '+(rows.length?'按 '+cols.at(-1)+' 年终榜排序'+(year.value?'':'，展示三年全部已收录记录'):'没有匹配记录');
   $('thead').innerHTML='<tr><th>成员</th>'+cols.map(y=>'<th>'+y+' 年单推王</th>').join('')+'</tr>';
-  $('tbody').innerHTML=rows.map(g=>'<tr class="'+(g[0].name==='张倩'?'focus':'')+'"><th><a href="explore.html#profile?name='+encodeURIComponent(g[0].name)+'">'+g[0].name+'</a></th>'+cols.map(y=>{
+  $('tbody').innerHTML=rows.map(g=>'<tr class="'+(g[0].name==='张倩'?'focus':'')+'"><th><a href="explore.html?v=k320-1#profile?name='+encodeURIComponent(g[0].name)+'">'+g[0].name+'</a></th>'+cols.map(y=>{
     const r=g.find(x=>x.year===y);
     const fan=crossByRecord.get(r);
     const prev=r&&same(r,y-1);

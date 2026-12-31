@@ -25,7 +25,7 @@ const confirmedYears=new Map([
   ['马欣宇',[2024,2025,2026]],
   ['张琼予',[2024,2025]],
   ...['杨冰怡','王语晨','杨心渝','唐程成'].map(name=>[name,[2025,2026]]),
-  ...['王秭歆','杨宇馨','方琪','潘瑛琪'].map(name=>[name,[2024,2026]])
+  ...['王秭歆','杨宇馨','方琪','潘瑛琪','马昕玥'].map(name=>[name,[2024,2026]])
 ]);
 function same(r,y){
   const confirmed=confirmedYears.get(r.name);
@@ -34,8 +34,21 @@ function same(r,y){
 }
 // Cross-member identity requires an explicit member and year, not a nickname match.
 const crossFans=[
+  {name:'江沪',codes:'K01',entries:[[2025,'陈琳'],[2026,'刘思雨','曾雪婷']]},
+  {name:'烟若梦醉',codes:'K02',entries:[[2024,'郑照暄'],[2025,'郑照暄'],[2026,'吴志越']]},
+  {name:'垃圾堆的小垃圾',codes:'K03',entries:[[2025,'由淼'],[2026,'蒋夏羽']]},
+  {name:'夏天的小萝卜',codes:'K04',entries:[[2024,'赵天杨'],[2026,'郑柯炜']]},
+  {name:'我的呆毛呢',codes:'K05',entries:[[2025,'刘欣媛'],[2026,'龚晨美']]},
+  {name:'👑xxx_Leon、♥',codes:'K06',entries:[[2025,'熊紫轶'],[2026,'黄子欣']]},
   {name:'有病的乌龟',codes:'K07 / K14 / K20',entries:[[2024,'黄宣绮','夏奕欣','马蕴珊','丁子钦'],[2025,'郭晓盈','王佳琪','丁子钦']]},
+  {name:'讲不来话',codes:'K08',entries:[[2024,'梁娇','梁乔']]},
+  {name:'地狱凤凰-火炎焱燚(490))',codes:'K09',entries:[[2024,'张睿婕','熊紫轶']]},
+  {name:'是财财呀',codes:'K10',entries:[[2026,'蒋欣洳','阙佳慧']]},
+  {name:'记忆力堪比成年海豹',codes:'K11',entries:[[2026,'由淼','周湘']]},
+  {name:'二狗哥（淡河版）',codes:'K12',entries:[[2026,'钟郭菲杨','秦箐忆']]},
   {name:'布衣崽',codes:'K13',entries:[[2025,'周童玥'],[2026,'葛俊言']]},
+  {name:'notsu',codes:'K21',entries:[[2024,'邓惠恩','叶溁语']]},
+  {name:'甜心小浪🌊',codes:'K22',entries:[[2024,'谢晓倩'],[2026,'芦馨怡']]},
   {name:'小晴天丶',codes:'K24',entries:[[2024,'王思予'],[2025,'谢珊珊']]}
 ];
 const crossByRecord=new Map();
