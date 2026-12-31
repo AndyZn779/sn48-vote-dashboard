@@ -73,12 +73,12 @@ tbody th a{color:inherit}
 </main>
 <aside hidden id="fan-card" aria-label="跨成员支持记录">
 <button type="button" aria-label="关闭支持记录">×</button><strong></strong>
-<div></div><small>仅列有单推王记录的年份。明票按当年海报名完全同名且有正票的成员去重。同名可能不同人，部分榜单仅收录前 500 名。</small>
+<div></div><small>仅列有单推王记录的年份。明票按当年已确认的明票昵称或海报原名匹配，仅列有正票的成员。同名可能不同人，部分榜单仅收录前 500 名。</small>
 </aside>
 <script src="finals-data.js?v=rank26"></script>
 <script src="kings-data.js?v=k320-1"></script>
 <script src="supporters.js?v=k320-1"></script>
-<script src="cross-targets.js?v=1"></script>
+<script src="cross-targets.js?v=2"></script>
 <script>
 const $=s=>document.querySelector(s);
 function fanName(fan,label){
@@ -124,7 +124,7 @@ function draw(){
     const compared=mode.value?records.filter(matches[mode.value]):records;
     if(mode.value&&!compared.length)return false;
     return [name,...labels].some(s=>norm(s).includes(query))||compared.some(r=>
-      [r.id,r.song,r.team,r.alias||'',crossByRecord.get(r)?.codes||'',...(crossByRecord.get(r)?.rows.map(x=>x.id)||[])].some(s=>norm(s).includes(query)));
+      [r.id,r.song,r.team,r.alias||'',voteAliases[r.year]?.[crossByRecord.get(r)?.codes.split(' ')[0]]||'',crossByRecord.get(r)?.codes||'',...(crossByRecord.get(r)?.rows.map(x=>x.id)||[])].some(s=>norm(s).includes(query)));
   });
   const rank=g=>g.find(r=>r.year===cols.at(-1))?.rank||999;
   rows.sort((a,b)=>rank(a)-rank(b));
@@ -147,5 +147,5 @@ $('form').oninput=draw;
 $('form').onsubmit=e=>e.preventDefault();
 draw();
 </script>
-<script src="fan-card.js?v=1"></script>
+<script src="fan-card.js?v=2"></script>
 </html>

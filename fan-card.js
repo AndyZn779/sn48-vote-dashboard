@@ -30,7 +30,12 @@
       add('dt',year+' 年 · '+fan.rows.find(r=>r.year===year).id,'year');
       add('dt','担任单推王','king');
       add('dd',names.join('、'),'king');
-      add('dt','同名明票投给');
+      const alias=voteAliases[year]?.[code];
+      if(alias){
+        add('dt','已确认明票昵称');
+        add('dd',alias);
+      }
+      add('dt',alias?'明票投给':'同名明票投给');
       add('dd',targets.length?targets.join('、'):'未匹配到同名明票');
       content.append(group);
     }
