@@ -220,7 +220,7 @@ function rankYear(t,nick){
   if(matches.length){
     const light=record(t,name)?.light;
     detail=matches.map(([pos,v,raw])=>
-      (name==='张倩'||raw!==nick?'<small class="original-nick">'+esc(raw)+'</small>':'')+
+      (matches.length>1||name==='张倩'||raw!==nick?'<small class="original-nick">'+esc(raw)+'</small>':'')+
       '<div><b>'+fmt(v)+' 票</b><span class="share">'+pct(v,light)+'</span><span>第 '+pos+' 名</span></div>').join('');
     if(matches.length>1){
       detail+='<div class="year-sum"><b>'+fmt(votes10/10)+' 票</b><span class="share">'+pct(votes10/10,light)+'</span><span>合计</span></div>';
