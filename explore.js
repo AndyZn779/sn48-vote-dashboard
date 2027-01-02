@@ -63,7 +63,7 @@ function clubData(t){
 }
 function clubTag(t,pos){
   const type=clubData(t)?.[1][pos];
-  const label=['应援会','应援会分号','其他组织','个人','应援会 · 可归为 CP 应援会'][type];
+  const label=['应援会','其他组织','个人'][type];
   return label?'<small class="club-tag type-'+type+'">'+label+'</small>':'';
 }
 function clubSummary(){
@@ -72,19 +72,18 @@ function clubSummary(){
   const columns=years.map(t=>{
     const light=record(t,name)?.light, data=clubData(t);
     if(!data)return {t,note:light==null?'暂无明票榜':light?'暂无分类':'无正票'};
-    const [main,sub,other,personal]=data[0], total=Math.round(light*10);
-    const club=main+sub;
-    return {t,share:pct(club,total),values:[club,main,sub,other,personal,total-club-other-personal,total]};
+    const [club,other,personal]=data[0], total=Math.round(light*10);
+    return {t,share:pct(club,total),values:[club,other,personal,total-club-other-personal,total]};
   });
   const cards=columns.map(c=>'<div><small>'+c.t+' 年</small>'+(c.note?'<span>'+c.note+'</span>':
-    '<strong>'+fmt(c.values[0]/10)+' 票</strong><span>'+c.share+'</span>'+track(c.values[0],c.values[6]))+'</div>').join('');
-  const items=['应援会合计','应援会（不含分号）','应援会分号','其他组织','已确认个人','未分类','当年明票'];
+    '<strong>'+fmt(c.values[0]/10)+' 票</strong><span>'+c.share+'</span>'+track(c.values[0],c.values[4]))+'</div>').join('');
+  const items=['应援会','其他组织','已确认个人','未分类','当年明票'];
   const body=items.map((title,i)=>'<tr><th scope="row">'+title+'</th>'+columns.map(c=>
     '<td>'+(c.values?fmt(c.values[i]/10):'—')+'</td>').join('')+'</tr>').join('');
   return '<section class="club-summary"><h2>已确认的应援会明票</h2><div class="club-years">'+cards+'</div>'+
     '<details><summary>查看各类明票明细（票）</summary><table><thead><tr><th>分类</th>'+
     years.map(t=>'<th>'+t+' 年</th>').join('')+'</tr></thead><tbody>'+body+'</tbody></table></details>'+
-    '<small>合计含分号，占比按当年成员明票总数计算。仅统计已核对的明票，含前十以外记录。未分类部分可能包含其他应援会或个人投票。</small></section>';
+    '<small>应援会占比按当年成员明票总数计算。仅统计已核对的明票，含前十以外记录。未分类部分可能包含其他应援会或个人投票。</small></section>';
 }
 function profile(){
   const rows=years.map(t=>record(t,name)).filter(Boolean);
