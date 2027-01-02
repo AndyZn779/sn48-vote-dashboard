@@ -66,7 +66,7 @@ const electionFinals = {
     ["杨可璐",73756,64,"GNZ/G",null,"计划崩坏"],
     ["闫明筠",93226,59,"SNH/S2",null,"里人格"],
     ["杨宇馨",97051,58,"SNH/N2",null,"别来无恙-YOUNG"],
-    ["谢晓倩",74203,63,"GNZ/N3",null,"心跳频率"],
+    ["谢晓倩",74223,63,"GNZ/N3",null,"心跳频率"],
     ["庄雅雯",53051,71,"BEJ/E",null,"步履不停（Beyond the time）"],
     ["张倩",84597,61,"SNH/S2",null,"等等（One Of Them）"]
   ],
