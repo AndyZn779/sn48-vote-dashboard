@@ -85,12 +85,80 @@ function clubSummary(){
     years.map(t=>'<th>'+t+' 年</th>').join('')+'</tr></thead><tbody>'+body+'</tbody></table></details>'+
     '<small>应援会占比按当年成员明票总数计算。仅统计已核对的明票，含前十以外记录。未分类部分可能包含其他应援会或个人投票。</small></section>';
 }
+const profileBranches={SNH:'SNH48',GNZ:'GNZ48',BEJ:'BEJ48',CKG:'CKG48',CGT:'CGT48',IDFT:'IDOLS FT'};
+const profileTeams={S2:'SII',N2:'NII',H2:'HII',X:'X',G:'G',N3:'NIII',Z:'Z',B:'B',E:'E',C:'C',K:'K',C2:'CII',G2:'GII',YBS:'预备生'};
+const historyByName=new Map(names.map(n=>[n,years.flatMap(t=>{
+  const affiliation=record(t,n)?.team||members.get(n)?.find(k=>k.year===t)?.team;
+  if(!affiliation)return [];
+  const [branch,code]=affiliation.split('/');
+  return [{branch,unit:code==='预备生'?'YBS':code}];
+})]));
+function profileScope(branch,unit){
+  if(!Object.hasOwn(profileBranches,branch))branch='';
+  const roster=names.map(n=>[n,historyByName.get(n).filter(r=>!branch||r.branch===branch)]);
+  const teams=Object.entries(profileTeams).filter(([k])=>roster.some(([,rows])=>rows.some(r=>r.unit===k)))
+    .map(([k,v])=>[k,k==='YBS'?v:'Team '+v]);
+  if(!teams.some(([k])=>k===unit))unit='';
+  const list=roster.filter(([,rows])=>rows.some(r=>!unit||r.unit===unit)).map(([n])=>n);
+  return {branch,unit,teams,list};
+}
+function profilePicker({branch,unit,teams,list}){
+  return '<div class="profile-picker">'+
+    select('branch','分团',[['','全部分团'],...Object.entries(profileBranches)],branch)+
+    select('unit','队伍',[['','全部队伍'],...teams],unit)+
+    select('name','成员',list,name)+
+    '<label class="find-name">查找<input type="search" id="find-member" autocomplete="off" placeholder="输入姓名或部分文字" aria-label="查找成员" aria-controls="member-hits" enterkeyhint="search"></label>'+
+    '<button type="button" id="clear-scope">重置筛选</button></div>'+
+    '<div class="picker-note"><span id="match-count" role="status">共 '+list.length+' 位成员</span> · 按三年内任一年归属筛选，保留完整档案</div>'+
+    '<div id="member-hits" hidden></div>';
+}
+function bindProfilePicker(scope){
+  const input=$('#find-member'),hits=$('#member-hits'),count=$('#match-count');
+  const unitSelect=page.querySelector('[data-key=unit]');
+  unitSelect.disabled=!scope.teams.length;
+  function choose(n){
+    input.value='';
+    searchNames();
+    if(n!==name)update({name:n});
+  }
+  function searchNames(){
+    const text=norm(input.value);
+    const found=text?scope.list.filter(n=>norm(n).includes(text)):[];
+    found.sort((a,b)=>Number(norm(b)===text)-Number(norm(a)===text)||Number(norm(b).startsWith(text))-Number(norm(a).startsWith(text)));
+    hits.hidden=!text;
+    hits.innerHTML=found.map(n=>'<button type="button" data-member="'+esc(n)+'">'+esc(n)+'</button>').join('');
+    count.textContent=text?'匹配 '+found.length+' / '+scope.list.length+' 位成员':'共 '+scope.list.length+' 位成员';
+    if(text&&!found.length)hits.textContent=scope.branch||scope.unit?'当前筛选下没有匹配成员，可重置筛选后再查找。':'未找到成员，请检查姓名。';
+  }
+  input.oninput=searchNames;
+  input.onkeydown=e=>{
+    if(e.isComposing||e.keyCode===229)return;
+    if(e.key==='Escape'){input.value='';searchNames()}
+    if(e.key==='ArrowDown'&&hits.firstElementChild){e.preventDefault();hits.firstElementChild.focus()}
+    if(e.key==='Enter'&&hits.firstElementChild){e.preventDefault();choose(hits.firstElementChild.dataset.member)}
+  };
+  hits.onclick=e=>{if(e.target.dataset.member)choose(e.target.dataset.member)};
+  hits.onkeydown=e=>{
+    if(e.key==='Escape'){input.focus();input.value='';searchNames();return}
+    if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){
+      e.preventDefault();
+      const next=['ArrowDown','ArrowRight'].includes(e.key)?e.target.nextElementSibling:e.target.previousElementSibling;
+      (next||input).focus();
+    }
+  };
+  $('#clear-scope').onclick=()=>{
+    if(scope.branch||scope.unit)update({branch:'',unit:'',name});
+    else{input.value='';searchNames();input.focus()}
+  };
+}
 function profile(){
+  const scope=profileScope(val('branch',''),val('unit',''));
+  if(!scope.list.includes(name))name=scope.list[0];
   const rows=years.map(t=>record(t,name)).filter(Boolean);
   const memberLight10=sum(rows.map(r=>Math.round(r.light*10)));
   const max=Math.max(...rows.map(r=>r.total??r.light));
   const t=rows.at(-1)?.y||2026;
-  panel(select('name','成员',names,name)+link('pk',{names:[name,name==='张倩'?'杨冰怡':'张倩'].join(',')},'成员 PK')+
+  panel(profilePicker(scope)+link('pk',{names:[name,name==='张倩'?'杨冰怡':'张倩'].join(',')},'成员 PK')+
     link('sim',{name,year:t,base:record(t,name)?.total==null?'light':'official'},'模拟加减票')+
     link('gifts',{member:name,tab:'log'},'999 明细'),
     '<h2>'+esc(name)+' · 三年成绩</h2>'+memberTable(years.map(t=>[name,t]))+
@@ -101,6 +169,7 @@ function profile(){
     '<h2 id="leaders-title">三年明票贡献前十</h2>'+
     '<p>年度榜保留原昵称和名次。应援会、分号及 CP 应援会按成员合并高亮，浮窗按合计票数计算金额、占比和排名。悬停或点按昵称，查看该成员名下同名及已确认更名记录的明票合计。占比按成员同期明票总数计算。累计排名按全部已收录的非空昵称归并后计算，同票并列。</p>'+
     profileLeaders()+'<aside id="rank-tip" role="tooltip" hidden></aside>');
+  bindProfilePicker(scope);
   const nicknames=page.querySelectorAll('.profile-leaders .fan-name');
   const tip=$('#rank-tip');
   const partial=typeof limitedBoards!=='undefined'&&years.some(t=>limitedBoards[t]?.includes(name));
@@ -450,6 +519,11 @@ function draw(){
 page.addEventListener('change',e=>{
   const key=e.target.dataset.key;
   if(!key)return;
+  if(view==='profile'&&(key==='branch'||key==='unit')){
+    const scope=profileScope(page.querySelector('[data-key=branch]').value,page.querySelector('[data-key=unit]').value);
+    update({branch:scope.branch,unit:scope.unit,name:scope.list.includes(name)?name:scope.list[0]});
+    return;
+  }
   if(key==='type'||key==='year'||key==='base')for(const k of ['member','sender','delta'])params.delete(k);
   update({[key]:e.target.value});
 });
