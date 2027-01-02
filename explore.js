@@ -71,9 +71,7 @@ function profile(){
     '<h2>得票变化</h2>'+rows.map(r=>bar(r.y+' 年',r.light,max,r.dark||0)).join('')+
     '<p>蓝色为明票，橙色为暗票。官方总票未公布时仅展示明票，缺失项不计为零。</p>'+
     '<h2 id="leaders-title">三年明票贡献前十</h2>'+
-    (name==='张倩'
-      ?'<p>年度榜保留原昵称和名次。悬停或点按昵称，按已确认的 25 组更名关系查看明票合计和累计排名。占比按张倩同期明票总数计算。</p>'
-      :'<p>悬停或点按昵称，查看各年明票和三年累计。占比按成员同期明票总数计算。累计排名统计该成员全部已收录的非空昵称，按同名明票合计排序，同票并列。同名不代表同一人。</p>')+
+    '<p>年度榜保留原昵称和名次。悬停或点按昵称，查看该成员名下同名及已确认更名记录的明票合计。占比按成员同期明票总数计算。累计排名按全部已收录的非空昵称归并后计算，同票并列。</p>'+
     profileLeaders()+'<aside id="rank-tip" role="tooltip" hidden></aside>');
   const nicknames=page.querySelectorAll('.profile-leaders .fan-name');
   const tip=$('#rank-tip');
@@ -100,7 +98,7 @@ function profile(){
       '<div class="total-rank">三年累计排名<b>'+place+'</b></div>'+
       (partial?'<small>部分年度仅收录前 500 名，排名仅供参考</small>':'')+
       (pending?'<small>部分年度贡献榜总票待核，排名仅供参考</small>':'')+
-      (name==='张倩'?'<small>按已确认的更名关系归并明票，每票折合 35 元</small>':'<small>仅统计已收录的同名明票，按每票 35 元折算</small>');
+      '<small>仅统计已收录明票，含已确认更名，每票折合 35 元</small>';
     frame=requestAnimationFrame(()=>{
       if(!anchor.isConnected)return;
       const rect=anchor.closest('td').getBoundingClientRect();
@@ -126,7 +124,7 @@ function profile(){
 }
 const profileTop=t=>t===2026?fanLeaders[name]:profileHistory[t]?.[name];
 function profileFan(nick){
-  return name==='张倩'&&typeof zqProfileAliases!=='undefined'?(zqProfileAliases.get(nick)??nick):nick;
+  return typeof profileAliases==='undefined'?nick:(profileAliases.get(name)?.get(nick)??nick);
 }
 const yuanFormat=new Intl.NumberFormat('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2});
 const voteAmount=votes10=>'¥'+yuanFormat.format(votes10*35/10);
@@ -143,9 +141,9 @@ function rankYear(t,nick){
   if(matches.length){
     const light=record(t,name)?.light;
     detail=matches.map(([pos,v,raw])=>
-      (name==='张倩'?'<small class="original-nick">'+esc(raw)+'</small>':'')+
+      (name==='张倩'||raw!==nick?'<small class="original-nick">'+esc(raw)+'</small>':'')+
       '<div><b>'+fmt(v)+' 票</b><span class="share">'+pct(v,light)+'</span><span>第 '+pos+' 名</span></div>').join('');
-    if(name==='张倩'&&matches.length>1){
+    if(matches.length>1){
       detail+='<div class="year-sum"><b>'+fmt(votes10/10)+' 票</b><span class="share">'+pct(votes10/10,light)+'</span><span>合计</span></div>';
     }
   }else if(!record(t,name)){
@@ -153,7 +151,7 @@ function rankYear(t,nick){
   }else if(!available){
     detail='前十以外的明细未加载';
   }else{
-    detail=name==='张倩'?'未查到对应明票':limitedBoards[t]?.includes(name)?'仅收录前 500 名，未查到同名记录':'未查到同名记录';
+    detail=limitedBoards[t]?.includes(name)?'仅收录前 500 名，未查到对应明票':'未查到对应明票';
   }
   const amount=matches.length?'<span class="amount">'+voteAmount(votes10)+'</span>':'';
   return {html:'<section><span>'+t+' 年</span><div>'+detail+'</div>'+amount+'</section>',votes10};
