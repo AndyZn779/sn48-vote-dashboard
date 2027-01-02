@@ -58,6 +58,34 @@ function memberTable(list){
     return [person(n),t,esc(state||r?.team||k?.team||'无记录'),rank(r?.rank),fmt(r?.total),rank(r?.original),fmt(r?.light),fmt(r?.dark),esc(k?.song||'—'),kingText(k)];
   }),[8],[9]);
 }
+function clubData(t){
+  return typeof profileClubs==='undefined'?null:profileClubs[name]?.[t];
+}
+function clubTag(t,pos){
+  const type=clubData(t)?.[1][pos];
+  const label=['应援会','应援会分号','其他组织','个人','应援会 · 可归为 CP 应援会'][type];
+  return label?'<small class="club-tag type-'+type+'">'+label+'</small>':'';
+}
+function clubSummary(){
+  if(typeof profileClubs==='undefined')return '<p>应援会分类暂未加载。</p>';
+  if(!profileClubs[name])return '';
+  const columns=years.map(t=>{
+    const light=record(t,name)?.light, data=clubData(t);
+    if(!data)return {t,note:light==null?'暂无明票榜':light?'暂无分类':'无正票'};
+    const [main,sub,other,personal]=data[0], total=Math.round(light*10);
+    const club=main+sub;
+    return {t,share:pct(club,total),values:[club,main,sub,other,personal,total-club-other-personal,total]};
+  });
+  const cards=columns.map(c=>'<div><small>'+c.t+' 年</small>'+(c.note?'<span>'+c.note+'</span>':
+    '<strong>'+fmt(c.values[0]/10)+' 票</strong><span>'+c.share+'</span>'+track(c.values[0],c.values[6]))+'</div>').join('');
+  const items=['应援会合计','应援会（不含分号）','应援会分号','其他组织','已确认个人','未分类','当年明票'];
+  const body=items.map((title,i)=>'<tr><th scope="row">'+title+'</th>'+columns.map(c=>
+    '<td>'+(c.values?fmt(c.values[i]/10):'—')+'</td>').join('')+'</tr>').join('');
+  return '<section class="club-summary"><h2>已确认的应援会明票</h2><div class="club-years">'+cards+'</div>'+
+    '<details><summary>查看各类明票明细（票）</summary><table><thead><tr><th>分类</th>'+
+    years.map(t=>'<th>'+t+' 年</th>').join('')+'</tr></thead><tbody>'+body+'</tbody></table></details>'+
+    '<small>合计含分号，占比按当年成员明票总数计算。仅统计已核对的明票，含前十以外记录。未分类部分可能包含其他应援会或个人投票。</small></section>';
+}
 function profile(){
   const rows=years.map(t=>record(t,name)).filter(Boolean);
   const memberLight10=sum(rows.map(r=>Math.round(r.light*10)));
@@ -70,6 +98,7 @@ function profile(){
     (name==='张倩'?'<p>张倩的单推王：2024、2025 年为顺顺，2026 年为 <b>霞姬</b>（荷兰正宗新疆大盘姬👛）。据补充确认，霞姬明票 1,999.9 票，暗票 2,236.2 票，合计 <b>4,236.1 票</b>（折合 ¥148,263.50）。当年明票第一仍为顺顺。</p>':'')+
     '<h2>得票变化</h2>'+rows.map(r=>bar(r.y+' 年',r.light,max,r.dark||0)).join('')+
     '<p>蓝色为明票，橙色为暗票。官方总票未公布时仅展示明票，缺失项不计为零。</p>'+
+    clubSummary()+
     '<h2 id="leaders-title">三年明票贡献前十</h2>'+
     '<p>年度榜保留原昵称和名次。悬停或点按昵称，查看该成员名下同名及已确认更名记录的明票合计。占比按成员同期明票总数计算。累计排名按全部已收录的非空昵称归并后计算，同票并列。</p>'+
     profileLeaders()+'<aside id="rank-tip" role="tooltip" hidden></aside>');
@@ -169,7 +198,7 @@ function profileLeaders(){
     if(note)return i?'':'<td class="note" rowspan="'+count+'">'+esc(note)+'</td>';
     if(!data[i])return '<td class="note">—</td>';
     const [nick,votes]=data[i];
-    return '<td><div class="contribution"><button type="button" class="fan-name">'+esc(nick)+'</button><b>'+fmt(votes)+'</b><span>'+pct(votes,r.light)+'</span></div></td>';
+    return '<td><div class="contribution"><div><button type="button" class="fan-name">'+esc(nick)+'</button>'+clubTag(r.y,i+1)+'</div><b>'+fmt(votes)+'</b><span>'+pct(votes,r.light)+'</span></div></td>';
   }).join('')+'</tr>');
   return '<table class="profile-leaders" aria-labelledby="leaders-title"><thead><tr><th scope="col">名次</th>'+
     columns.map(({t,data})=>'<th scope="col">'+t+' 年'+(data&&data.length<10?'<small>共 '+data.length+' 个账号</small>':'')+
