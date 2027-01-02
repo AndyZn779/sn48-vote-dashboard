@@ -105,8 +105,11 @@ function profile(){
   const tip=$('#rank-tip');
   const partial=typeof limitedBoards!=='undefined'&&years.some(t=>limitedBoards[t]?.includes(name));
   const pending=typeof checkedMembers!=='undefined'&&checkedMembers.includes(name);
-  let frame;
+  let frame,hideTimer;
   function highlight(anchor){
+    clearTimeout(hideTimer);
+    tip.classList.remove('scroll-club');
+    tip.style.maxHeight='';
     const nick=profileFan(anchor?.textContent);
     for(const button of nicknames){
       button.closest('td').classList.toggle('same-nick',profileFan(button.textContent)===nick);
@@ -138,16 +141,41 @@ function profile(){
     frame=requestAnimationFrame(()=>{
       if(!anchor.isConnected)return;
       const rect=anchor.closest('td').getBoundingClientRect();
-      const x=Math.max(8,Math.min(document.documentElement.clientWidth-tip.offsetWidth-8,rect.left+rect.width/2-tip.offsetWidth/2));
+      const width=document.documentElement.clientWidth;
+      const x=Math.max(8,Math.min(width-tip.offsetWidth-8,rect.left+rect.width/2-tip.offsetWidth/2));
+      if(isClub){
+        const button=anchor.getBoundingClientRect();
+        const room=Math.max(rect.top,innerHeight-rect.bottom)-18;
+        const side=tip.offsetHeight>room&&Math.max(button.left,width-button.right)>=tip.offsetWidth+16;
+        const compact=matchMedia('(hover: none)').matches||width<=485;
+        const available=side||compact?innerHeight-20:room;
+        tip.style.maxHeight=Math.max(130,available)+'px';
+        tip.classList.toggle('scroll-club',tip.scrollHeight>tip.clientHeight+1);
+        tip.scrollTop=0;
+        if(side||(compact&&tip.offsetHeight>room)){
+          const left=side?(button.left>width-button.right?button.left-tip.offsetWidth-8:button.right+8):x;
+          tip.style.left=scrollX+left+'px';
+          tip.style.top=scrollY+Math.max(8,Math.min(innerHeight-tip.offsetHeight-8,rect.top+(rect.height-tip.offsetHeight)/2))+'px';
+          return;
+        }
+      }
       const y=rect.bottom+tip.offsetHeight+16<=innerHeight?rect.bottom+8:rect.top-tip.offsetHeight-8;
       tip.style.left=scrollX+x+'px';
       tip.style.top=scrollY+Math.max(8,y)+'px';
     });
   }
+  tip.onclick=()=>highlight();
+  tip.onpointerenter=()=>clearTimeout(hideTimer);
+  tip.onpointerleave=e=>{if(e.pointerType==='mouse'&&tip.classList.contains('scroll-club'))highlight()};
   for(const button of nicknames){
     const show=()=>highlight(button);
     button.onpointerenter=e=>{if(e.pointerType==='mouse')show()};
-    button.onpointerleave=e=>{if(e.pointerType==='mouse')highlight()};
+    button.onpointerleave=e=>{
+      if(e.pointerType!=='mouse')return;
+      if(tip.classList.contains('scroll-club')&&e.relatedTarget)
+        hideTimer=setTimeout(()=>highlight(),180);
+      else highlight();
+    };
     button.onfocus=()=>{if(button.matches(':focus-visible'))show()};
     button.onblur=()=>highlight();
     button.onclick=e=>{
@@ -174,7 +202,11 @@ function rankYear(t,nick){
     }
     const [rank,tied]=data[2];
     const detail='<div><b>'+fmt(votes10/10)+' 票</b><span class="share">'+pct(votes10,Math.round(light*10))+'</span><span>'+(tied?'并列':'')+'第 '+rank+' 名</span></div>';
-    return {html:'<section><span>'+t+' 年</span><div>'+detail+'</div><span class="amount">'+voteAmount(votes10)+'</span></section>',votes10};
+    const accounts=(data[3]||[]).map(([role,account,v])=>
+      '<li><span class="role-'+role+'">'+['主号','分号','CP 应援会'][role]+'</span>'+
+      '<span>'+esc(account)+'</span><span>'+fmt(v/10)+' 票</span></li>').join('');
+    return {html:'<section><span>'+t+' 年</span><div>'+detail+'</div><span class="amount">'+voteAmount(votes10)+'</span>'+
+      (accounts?'<ul class="club-accounts" aria-label="'+t+' 年应援会明票">'+accounts+'</ul>':'')+'</section>',votes10};
   }
   const matches=[];
   (profileTop(t)||[]).forEach(([n,v],i)=>{if(profileFan(n)===nick)matches.push([i+1,v,n])});

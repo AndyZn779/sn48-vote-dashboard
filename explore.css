@@ -113,3 +113,19 @@ input[type=number]{width:135px}.changed{background:#fff0d8}
   .club-summary :is(th,td){font-size:12px;padding:7px 3px;white-space:normal;overflow-wrap:anywhere}
   .profile-leaders .club-tag{margin:3px auto;text-align:center}
 }
+
+#rank-tip.scroll-club{overflow-y:auto;overscroll-behavior:contain;pointer-events:auto;scrollbar-width:thin;scrollbar-color:#88acc1 #20364b}
+.club-accounts{grid-column:1/-1;margin:5px 0 1px;padding:5px 8px;list-style:none;border-radius:6px;background:#132a3e;color:#e1edf6;font-size:13px}
+.club-accounts li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:baseline;gap:8px;padding:2px 0}
+.club-accounts li span:first-child{font-size:11px;line-height:1.55;padding:0 5px;border-radius:4px}
+.club-accounts li span:nth-child(2){overflow-wrap:anywhere;white-space:pre-wrap}
+.club-accounts li span:last-child{color:white;white-space:nowrap}
+.club-accounts .role-0{background:#194b4d;color:#9deadd}
+.club-accounts .role-1{background:#274568;color:#c2daff}
+.club-accounts .role-2{background:#4b375f;color:#efd1ff}
+@media(max-width:485px){
+  .club-accounts{font-size:12px;padding:4px 6px}
+  .club-accounts li{gap:6px}
+  #rank-tip.scroll-club section{grid-template-columns:54px minmax(0,1fr)}
+  #rank-tip.scroll-club section>div>div{font-size:12px;grid-template-columns:1fr 4em 5em}
+}
