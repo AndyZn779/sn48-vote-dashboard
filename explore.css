@@ -104,7 +104,9 @@ input[type=number]{width:135px}.changed{background:#fff0d8}
 .club-summary tbody th{font-weight:400}
 .club-summary tr:first-child td{font-weight:bold;color:#07695f}
 .profile-leaders .club-tag{display:table;background:#dcf4ed;color:#056254;font-size:11px;margin:3px 0 0;border-radius:4px;padding:1px 5px;text-align:left;white-space:normal}
-.profile-leaders .type-1,.profile-leaders .type-2{background:#eef1f6;color:#425369}
+.profile-leaders .type-1{background:#e5edff;color:#354c96}
+.profile-leaders .type-2{background:#f4eafb;color:#713a89}
+.profile-leaders .type-3,.profile-leaders .type-4{background:#eef1f6;color:#425369}
 @media(max-width:640px){
   .club-years>div{padding:8px 6px}
   .club-years strong,.club-years span{display:block;margin:0;font-size:13px}

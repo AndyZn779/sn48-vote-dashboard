@@ -63,7 +63,7 @@ function clubData(t){
 }
 function clubTag(t,pos){
   const type=clubData(t)?.[1][pos];
-  const label=['应援会','其他组织','个人'][type];
+  const label=['应援会','应援会分号','CP 应援会','其他组织','个人'][type];
   return label?'<small class="club-tag type-'+type+'">'+label+'</small>':'';
 }
 function clubSummary(){
@@ -72,12 +72,12 @@ function clubSummary(){
   const columns=years.map(t=>{
     const light=record(t,name)?.light, data=clubData(t);
     if(!data)return {t,note:light==null?'暂无明票榜':light?'暂无分类':'无正票'};
-    const [club,other,personal]=data[0], total=Math.round(light*10);
-    return {t,share:pct(club,total),values:[club,other,personal,total-club-other-personal,total]};
+    const [main,sub,cp,other,personal]=data[0],club=main+sub+cp, total=Math.round(light*10);
+    return {t,share:pct(club,total),values:[club,main,sub,cp,other,personal,total-club-other-personal,total]};
   });
   const cards=columns.map(c=>'<div><small>'+c.t+' 年</small>'+(c.note?'<span>'+c.note+'</span>':
-    '<strong>'+fmt(c.values[0]/10)+' 票</strong><span>'+c.share+'</span>'+track(c.values[0],c.values[4]))+'</div>').join('');
-  const items=['应援会','其他组织','已确认个人','未分类','当年明票'];
+    '<strong>'+fmt(c.values[0]/10)+' 票</strong><span>'+c.share+'</span>'+track(c.values[0],c.values[7]))+'</div>').join('');
+  const items=['应援会合计','其中 · 主号','其中 · 分号','其中 · CP 应援会','其他组织','已确认个人','未分类','当年明票'];
   const body=items.map((title,i)=>'<tr><th scope="row">'+title+'</th>'+columns.map(c=>
     '<td>'+(c.values?fmt(c.values[i]/10):'—')+'</td>').join('')+'</tr>').join('');
   return '<section class="club-summary"><h2>已确认的应援会明票</h2><div class="club-years">'+cards+'</div>'+
@@ -99,7 +99,7 @@ function profile(){
     '<p>蓝色为明票，橙色为暗票。官方总票未公布时仅展示明票，缺失项不计为零。</p>'+
     clubSummary()+
     '<h2 id="leaders-title">三年明票贡献前十</h2>'+
-    '<p>年度榜保留原昵称和名次。悬停或点按昵称，查看该成员名下同名及已确认更名记录的明票合计。占比按成员同期明票总数计算。累计排名按全部已收录的非空昵称归并后计算，同票并列。</p>'+
+    '<p>年度榜保留原昵称和名次。应援会、分号及 CP 应援会按成员合并高亮，浮窗按合计票数计算金额、占比和排名。悬停或点按昵称，查看该成员名下同名及已确认更名记录的明票合计。占比按成员同期明票总数计算。累计排名按全部已收录的非空昵称归并后计算，同票并列。</p>'+
     profileLeaders()+'<aside id="rank-tip" role="tooltip" hidden></aside>');
   const nicknames=page.querySelectorAll('.profile-leaders .fan-name');
   const tip=$('#rank-tip');
@@ -116,17 +116,25 @@ function profile(){
     cancelAnimationFrame(frame);
     tip.hidden=!anchor;
     if(!anchor)return;
+    if(nick==='应援会合计'&&typeof profileClubs==='undefined'){
+      tip.innerHTML='<strong>'+esc(anchor.textContent)+'</strong>应援会统计未加载，请刷新页面。';
+      const rect=anchor.getBoundingClientRect();
+      tip.style.left=scrollX+8+'px';
+      tip.style.top=scrollY+Math.max(8,rect.top-tip.offsetHeight-8)+'px';
+      return;
+    }
     const annual=years.map(t=>rankYear(t,nick));
     const total10=sum(annual.map(row=>row.votes10));
     const standing=typeof cumulativeRanks!=='undefined'&&cumulativeRanks[name]?.[total10];
     const place=standing?(standing[1]?'并列':'')+'第 '+standing[0]+' 名':'暂不可用';
-    tip.innerHTML='<strong>'+esc(nick)+'</strong>'+annual.map(row=>row.html).join('')+
+    const isClub=nick==='应援会合计';
+    tip.innerHTML='<strong>'+esc(isClub?anchor.textContent+' · 应援会合计':nick)+'</strong>'+annual.map(row=>row.html).join('')+
       '<footer>三年累计明票 <b>'+fmt(total10/10)+' 票</b><span class="amount">'+voteAmount(total10)+'</span></footer>'+
       '<div class="total-share">占成员三年明票（'+fmt(memberLight10/10)+' 票）<span class="share">'+pct(total10,memberLight10)+'</span></div>'+
       '<div class="total-rank">三年累计排名<b>'+place+'</b></div>'+
       (partial?'<small>部分年度仅收录前 500 名，排名仅供参考</small>':'')+
       (pending?'<small>部分年度贡献榜总票待核，排名仅供参考</small>':'')+
-      '<small>仅统计已收录明票，含已确认更名，每票折合 35 元</small>';
+      (isClub?'<small>含已确认的应援会、分号及 CP 应援会，按合计排名，每票 35 元</small>':'<small>仅统计已收录明票，含已确认更名，应援会按一组排名，每票 35 元</small>');
     frame=requestAnimationFrame(()=>{
       if(!anchor.isConnected)return;
       const rect=anchor.closest('td').getBoundingClientRect();
@@ -157,6 +165,17 @@ function profileFan(nick){
 const yuanFormat=new Intl.NumberFormat('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2});
 const voteAmount=votes10=>'¥'+yuanFormat.format(votes10*35/10);
 function rankYear(t,nick){
+  if(nick==='应援会合计'){
+    const data=clubData(t),light=record(t,name)?.light;
+    const votes10=data?sum(data[0].slice(0,3)):0;
+    if(!votes10){
+      const note=light==null?statuses.get(name)?.get(t)||'暂无该年度明票榜':'暂无已确认的应援会明票';
+      return {html:'<section><span>'+t+' 年</span><div>'+esc(note)+'</div></section>',votes10};
+    }
+    const [rank,tied]=data[2];
+    const detail='<div><b>'+fmt(votes10/10)+' 票</b><span class="share">'+pct(votes10,Math.round(light*10))+'</span><span>'+(tied?'并列':'')+'第 '+rank+' 名</span></div>';
+    return {html:'<section><span>'+t+' 年</span><div>'+detail+'</div><span class="amount">'+voteAmount(votes10)+'</span></section>',votes10};
+  }
   const matches=[];
   (profileTop(t)||[]).forEach(([n,v],i)=>{if(profileFan(n)===nick)matches.push([i+1,v,n])});
   const available=typeof profileRanks!=='undefined';
